@@ -16,33 +16,43 @@ window.PROFILE_CONFIG = {
 
 window.MY_WEBSITES = [
   {
-    id: "template-1",
-    title: "Your First Website (Sample)",
-    url: "https://example.com",
-    category: "Web Apps",
+    id: "voxrep",
+    title: "VOXREP — Auto Count Workout",
+    url: "https://voxrep.vercel.app/",
+    category: "Fitness & Health",
     status: "Live",
-    icon: "🚀",
-    description: "Sample card — click the edit (pencil) icon or replace this in sites.js when you add your real website links.",
-    tags: ["HTML", "CSS", "JS"]
+    icon: "🏋️",
+    description: "Hands-free auto-counting workout companion designed to track your exercise reps automatically.",
+    tags: ["Workout", "Auto Count", "Fitness"]
   },
   {
-    id: "template-2",
-    title: "AI Spiderweb Project (Sample)",
-    url: "https://example.org",
-    category: "AI & Agents",
-    status: "In Progress",
-    icon: "🕸️",
-    description: "Sample AI & automation project slot. Ready for your custom URL, description, and tech stack tags.",
-    tags: ["AI", "Agents", "Automation"]
+    id: "naam-jap-counter",
+    title: "Naam Jap — Sacred Mantra & Chanting Studio",
+    url: "https://naam-jap-counter-nine.vercel.app/",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "📿",
+    description: "Sacred mantra and chanting studio for focused Naam Jap meditation and daily practice counting.",
+    tags: ["Mantra", "Chanting", "Meditation"]
   },
   {
-    id: "template-3",
-    title: "Personal Portfolio (Sample)",
-    url: "https://example.net",
-    category: "Portfolio",
-    status: "Beta",
-    icon: "✨",
-    description: "Sample portfolio slot. You can add as many websites as you want using '+ Add Website' or sites.js.",
-    tags: ["Design", "Showcase"]
+    id: "prana-sanctuary",
+    title: "PRANA SANCTUARY — Pranayama, Reiki & Deep Meditation",
+    url: "https://prana-sanctuary-ten.vercel.app/",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "🧘",
+    description: "Calming sanctuary for guided Pranayama breathwork, Reiki healing sessions, and deep meditation.",
+    tags: ["Pranayama", "Reiki", "Meditation"]
+  },
+  {
+    id: "obsidian-board",
+    title: "ObsidianBoard — Infinite Blackboard & Rich-Text Notes",
+    url: "https://blackboard-studio-two.vercel.app/",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🖤",
+    description: "Infinite digital blackboard and rich-text notes workspace for visual thinking, sketching, and studying.",
+    tags: ["Blackboard", "Notes", "Canvas"]
   }
 ];
