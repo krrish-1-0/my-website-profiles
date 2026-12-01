@@ -54,5 +54,75 @@ window.MY_WEBSITES = [
     icon: "🖤",
     description: "Infinite digital blackboard and rich-text notes workspace for visual thinking, sketching, and studying.",
     tags: ["Blackboard", "Notes", "Canvas"]
+  },
+  {
+    id: "hit-chaturasi-fullstack-deck",
+    title: "श्री हित चौरासी — Fullstack Deck",
+    url: "https://hit-chaturasi-fullstack-deck.vercel.app",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "🪷",
+    description: "श्री हित हरिवंश महाप्रभु विरचित हित चौरासी — ८४ पद, अर्थ, राग और वृंदावन रसोपासना।",
+    tags: ["Shri Hit Chaturasi", "84 Padas", "Bhakti"]
+  },
+  {
+    id: "hit-chaturasi-prema-sagar",
+    title: "श्री हित चौरासी — Prema Sagar",
+    url: "https://hit-chaturasi-prema-sagar.vercel.app",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "🌺",
+    description: "श्री हित हरिवंश महाप्रभु विरचित श्री हित चौरासी के सम्पूर्ण 84 पद, भावार्थ, अर्थ एवं राधावल्लभ सम्प्रदाय का दिव्य प्रस्तुतिकरण।",
+    tags: ["Prema Sagar", "84 Padas", "Radhavallabh"]
+  },
+  {
+    id: "hit-chaturasi-divya-darshan",
+    title: "श्री हित चौरासी जी — Divya Darshan",
+    url: "https://hit-chaturasi-divya-darshan.vercel.app",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "🪔",
+    description: "Shri Hit Chaturasi Ji - 84 Divine Verses of Prema Bhakti by Shri Hit Harivansh Mahaprabhu with meanings and images.",
+    tags: ["Divya Darshan", "84 Padas", "Prema Bhakti"]
+  },
+  {
+    id: "dayflow-habit-tracker",
+    title: "DayFlow — Notes that track themselves",
+    url: "https://dayflow-habit-tracker.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "📈",
+    description: "Write a quick note about what you did. DayFlow turns it into streaks, totals and trends — stored privately in your browser.",
+    tags: ["Habits", "Streaks", "Notes"]
+  },
+  {
+    id: "mba-study-notes",
+    title: "My MBA Notes — Semester 1",
+    url: "https://mba-study-notes-plum.vercel.app",
+    category: "Education & Study",
+    status: "Live",
+    icon: "📚",
+    description: "My MBA Notes — Semester 1: Financial Accounting (Ch 1–6) and Business Communication notes. Free to read, no login.",
+    tags: ["MBA", "Accounting", "Study Notes"]
+  },
+  {
+    id: "ledgerroom-accounting-studio",
+    title: "LedgerRoom · Financial Accounting Units 1–6",
+    url: "https://ledgerroom-accounting-studio.vercel.app",
+    category: "Education & Study",
+    status: "Live",
+    icon: "📒",
+    description: "Exam-ready Financial Accounting revision studio. Units 1–6 with real-world stories, formats, formulas, HOTS and practice labs.",
+    tags: ["Accounting", "Revision", "Practice Labs"]
+  },
+  {
+    id: "lumina-ai-search",
+    title: "Lumina — Ask Anything",
+    url: "https://lumina-ai-search.vercel.app",
+    category: "AI & Search",
+    status: "Live",
+    icon: "✨",
+    description: "Lumina — ask anything, get cited answers from live web research.",
+    tags: ["AI Search", "Citations", "Research"]
   }
 ];
