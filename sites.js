@@ -124,5 +124,15 @@ window.MY_WEBSITES = [
     icon: "✨",
     description: "Lumina — ask anything, get cited answers from live web research.",
     tags: ["AI Search", "Citations", "Research"]
+  },
+  {
+    id: "flexsheet-docs-react",
+    title: "FlexSheet Docs — Auto-Expanding Sheet & Docs Workspace",
+    url: "https://flexsheet-docs-react.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "📊",
+    description: "Auto-expanding Excel spreadsheet and rich Docs workspace with formulas, nested cell docs, 2-way Sheet↔Doc remixing, dark mode, and browser auto-save.",
+    tags: ["Spreadsheet", "Docs", "Remix", "Dark Mode"]
   }
 ];
