@@ -134,5 +134,15 @@ window.MY_WEBSITES = [
     icon: "📊",
     description: "Auto-expanding Excel spreadsheet and rich Docs workspace with formulas, nested cell docs, 2-way Sheet↔Doc remixing, dark mode, and browser auto-save.",
     tags: ["Spreadsheet", "Docs", "Remix", "Dark Mode"]
+  },
+  {
+    id: "omnivault-react",
+    title: "OmniVault — Universal Auto-Saving Workspace",
+    url: "https://omnivault-react.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🗂️",
+    description: "All-in-one auto-saving workspace with smart categorization, voice dictation, sketchpad, CSV editor, live cross-tab sync, and 10-format export (PDF, PPTX, CSV, ZIP).",
+    tags: ["Notes", "Workspace", "Auto-Save", "Exporter"]
   }
 ];
