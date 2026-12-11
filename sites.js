@@ -154,5 +154,15 @@ window.MY_WEBSITES = [
     icon: "🕉️",
     description: "Unified 4-pillar wellness sanctuary combining Pranayam & 7-Chakra Reiki, 108-Bead Naam Jap, Sanskrit & Shloka Studio, and Workout & Surya Namaskar.",
     tags: ["Pranayama", "Naam Jap", "Sanskrit", "Surya Namaskar"]
+  },
+  {
+    id: "kaptan-workspace-os",
+    title: "Kaptan Workspace OS — Upgraded Creator Suite",
+    url: "https://kaptan-workspace-os.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🚀",
+    description: "Unified browser OS combining Profiles Hub, ObsidianBoard, FlexSheet Docs, WarpMesh P2P Studio, and Code Vault with a global Ctrl+K command palette.",
+    tags: ["Workspace OS", "ObsidianBoard", "FlexSheet", "WarpMesh"]
   }
 ];
