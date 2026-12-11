@@ -144,5 +144,15 @@ window.MY_WEBSITES = [
     icon: "🗂️",
     description: "All-in-one auto-saving workspace with smart categorization, voice dictation, sketchpad, CSV editor, live cross-tab sync, and 10-format export (PDF, PPTX, CSV, ZIP).",
     tags: ["Notes", "Workspace", "Auto-Save", "Exporter"]
+  },
+  {
+    id: "sadhana-wellness-suite",
+    title: "Sadhana Studio — Unified Wellness Suite",
+    url: "https://sadhana-wellness-suite.vercel.app",
+    category: "Mindfulness & Spiritual",
+    status: "Live",
+    icon: "🕉️",
+    description: "Unified 4-pillar wellness sanctuary combining Pranayam & 7-Chakra Reiki, 108-Bead Naam Jap, Sanskrit & Shloka Studio, and Workout & Surya Namaskar.",
+    tags: ["Pranayama", "Naam Jap", "Sanskrit", "Surya Namaskar"]
   }
 ];
