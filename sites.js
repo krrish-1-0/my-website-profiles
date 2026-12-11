@@ -164,5 +164,15 @@ window.MY_WEBSITES = [
     icon: "🚀",
     description: "Unified browser OS combining Profiles Hub, ObsidianBoard, FlexSheet Docs, WarpMesh P2P Studio, and Code Vault with a global Ctrl+K command palette.",
     tags: ["Workspace OS", "ObsidianBoard", "FlexSheet", "WarpMesh"]
+  },
+  {
+    id: "omniplay-chessmind-arena-pro",
+    title: "OmniPlay Club + ChessMind Arena Pro",
+    url: "https://omniplay-chessmind-arena-pro.vercel.app",
+    category: "Games & Entertainment",
+    status: "Live",
+    icon: "♟️",
+    description: "Unified flagship gaming suite combining OmniPlay Club (200+ games) and ChessMind Arena Pro (FIDE Chess, Web Worker AI, Othello, Quarto, Mancala & Hex).",
+    tags: ["Chess", "200+ Games", "Multiplayer", "Mind Games"]
   }
 ];
