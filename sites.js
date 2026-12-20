@@ -10,7 +10,7 @@ window.PROFILE_CONFIG = {
   name: "Kaptan Krrish — Website Profiles",
   initials: "KK",
   role: "Builder • AI & Web Creator",
-  bio: "Every website, AI agent dashboard, and web app I build — collected in one fast, clean launchpad.",
+  bio: "Every live website, creator suite, AI tool, and web app I build — collected in one fast, clean launchpad.",
   owner: "Kaptan Krrish"
 };
 
@@ -94,26 +94,6 @@ window.MY_WEBSITES = [
     icon: "📈",
     description: "Write a quick note about what you did. DayFlow turns it into streaks, totals and trends — stored privately in your browser.",
     tags: ["Habits", "Streaks", "Notes"]
-  },
-  {
-    id: "mba-study-notes",
-    title: "My MBA Notes — Semester 1",
-    url: "https://mba-study-notes-plum.vercel.app",
-    category: "Education & Study",
-    status: "Live",
-    icon: "📚",
-    description: "My MBA Notes — Semester 1: Financial Accounting (Ch 1–6) and Business Communication notes. Free to read, no login.",
-    tags: ["MBA", "Accounting", "Study Notes"]
-  },
-  {
-    id: "ledgerroom-accounting-studio",
-    title: "LedgerRoom · Financial Accounting Units 1–6",
-    url: "https://ledgerroom-accounting-studio.vercel.app",
-    category: "Education & Study",
-    status: "Live",
-    icon: "📒",
-    description: "Exam-ready Financial Accounting revision studio. Units 1–6 with real-world stories, formats, formulas, HOTS and practice labs.",
-    tags: ["Accounting", "Revision", "Practice Labs"]
   },
   {
     id: "lumina-ai-search",
