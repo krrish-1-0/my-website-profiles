@@ -154,5 +154,15 @@ window.MY_WEBSITES = [
     icon: "♟️",
     description: "Unified flagship gaming suite combining OmniPlay Club (200+ games) and ChessMind Arena Pro (FIDE Chess, Web Worker AI, Othello, Quarto, Mancala & Hex).",
     tags: ["Chess", "200+ Games", "Multiplayer", "Mind Games"]
+  },
+  {
+    id: "folio-notebook-studio",
+    title: "Folio Studio — Real Paper Notebook & Cloud Sync",
+    url: "https://folio-notebook-studio.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "📓",
+    description: "Real-paper notebook & file manager studio with multi-tab opener, write-anywhere pages, freehand pen/highlighter, and Cloudflare D1 auto-save accessible from any device.",
+    tags: ["Notebooks", "Multi-Tab", "Cloudflare Sync", "Auto-Save"]
   }
 ];
