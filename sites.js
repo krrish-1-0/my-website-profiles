@@ -16,6 +16,16 @@ window.PROFILE_CONFIG = {
 
 window.MY_WEBSITES = [
   {
+    id: "book-mode-reader",
+    title: "BookMode — Full-Screen Book & Hardcover PDF Reader",
+    url: "https://book-mode-reader.vercel.app/",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "📖",
+    description: "Turn any website, article, EPUB, TXT, or PDF into a distraction-free hardcover book with 2-page spreads, 3D page flipping, Hindi & English fonts, thumbnails, search, read-aloud audio & 1-click Chrome/Edge extension.",
+    tags: ["PDF Reader", "Book Mode", "Hindi & English", "Extension"]
+  },
+  {
     id: "voxrep",
     title: "VOXREP — Voice & Pacer Workout",
     url: "https://voxrep.vercel.app/",
