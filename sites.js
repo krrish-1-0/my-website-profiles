@@ -17,23 +17,23 @@ window.PROFILE_CONFIG = {
 window.MY_WEBSITES = [
   {
     id: "voxrep",
-    title: "VOXREP — Auto Count Workout",
+    title: "VOXREP — Voice & Pacer Workout",
     url: "https://voxrep.vercel.app/",
     category: "Fitness & Health",
     status: "Live",
     icon: "🏋️",
-    description: "Hands-free auto-counting workout companion designed to track your exercise reps automatically.",
-    tags: ["Workout", "Auto Count", "Fitness"]
+    description: "Hands-free workout counter with TTS Echo Shield, English/Hindi voice triggers, built-in Auto-Pacer (1.5s–4s), drift-free timers, -1 Undo & real 7-day analytics.",
+    tags: ["Workout", "Voice AI", "Auto-Pacer", "Fitness"]
   },
   {
     id: "naam-jap-counter",
-    title: "Naam Jap — Sacred Mantra & Chanting Studio",
+    title: "Naam Jap Studio — Decimal Timer & 108 Mala",
     url: "https://naam-jap-counter-nine.vercel.app/",
     category: "Mindfulness & Spiritual",
     status: "Live",
     icon: "📿",
-    description: "Sacred mantra and chanting studio for focused Naam Jap meditation and daily practice counting.",
-    tags: ["Mantra", "Chanting", "Meditation"]
+    description: "Sacred chanting studio with decimal precision timers (1.5s, -0.1s/+0.1s), 108-bead orbital mala ring, 4 themes, Bead/Chime/Om tones, -1 Undo & session history.",
+    tags: ["Mantra", "108 Mala", "Decimal Timer", "Meditation"]
   },
   {
     id: "prana-sanctuary",
@@ -47,13 +47,13 @@ window.MY_WEBSITES = [
   },
   {
     id: "obsidian-board",
-    title: "ObsidianBoard — Infinite Blackboard & Rich-Text Notes",
+    title: "ObsidianBoard — Frosted Glass Infinite Blackboard",
     url: "https://blackboard-studio-two.vercel.app/",
     category: "Productivity & Tools",
     status: "Live",
     icon: "🖤",
-    description: "Infinite digital blackboard and rich-text notes workspace for visual thinking, sketching, and studying.",
-    tags: ["Blackboard", "Notes", "Canvas"]
+    description: "Infinite 2D blackboard & rich-text color-coded notes studio with frosted glass pill dock, live minimap, laser pointer, PNG/PDF export & mobile touch polish.",
+    tags: ["Blackboard", "Notes", "Canvas", "PDF"]
   },
   {
     id: "hit-chaturasi-fullstack-deck",
@@ -157,12 +157,12 @@ window.MY_WEBSITES = [
   },
   {
     id: "folio-notebook-studio",
-    title: "Folio Studio — Real Paper Notebook & Cloud Sync",
+    title: "Folio Studio — Hardcover Cloud Notebook & File Manager",
     url: "https://folio-notebook-studio.vercel.app",
     category: "Productivity & Tools",
     status: "Live",
     icon: "📓",
-    description: "Real-paper notebook & file manager studio with multi-tab opener, write-anywhere pages, freehand pen/highlighter, and Cloudflare D1 auto-save accessible from any device.",
-    tags: ["Notebooks", "Multi-Tab", "Cloudflare Sync", "Auto-Save"]
+    description: "Real hardcover 2-page spread notebook with stitched/spiral binding, red-margin lined paper, File Manager folders & drag-drop, multi-tab opener, vector drawing, smart table paste & Cloudflare D1 sync.",
+    tags: ["Notebooks", "Folders", "Multi-Tab", "Cloudflare D1"]
   }
 ];
