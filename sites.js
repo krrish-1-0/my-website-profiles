@@ -132,8 +132,8 @@ window.MY_WEBSITES = [
     category: "Productivity & Tools",
     status: "Live",
     icon: "🗂️",
-    description: "All-in-one auto-saving workspace with smart categorization, voice dictation, sketchpad, CSV editor, live cross-tab sync, and 10-format export (PDF, PPTX, CSV, ZIP).",
-    tags: ["Notes", "Workspace", "Auto-Save", "Exporter"]
+    description: "Calm, high-contrast auto-saving workspace with editorial typography, CSV editor, sketchpad, board, insights, cloud sync & 10-format export.",
+    tags: ["Workspace", "Editorial", "Cloud Sync", "Export"]
   },
   {
     id: "sadhana-wellness-suite",

@@ -3,92 +3,176 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#09090b" />
+  <meta name="theme-color" content="#0b0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Kaptan Krrish — Website Directory</title>
-  <meta name="description" content="A curated showcase and launchpad of websites, web apps, and AI projects built by Kaptan Krrish." />
+  <title>Kaptan Krrish — Website Profiles</title>
+  <meta name="description" content="A curated directory and launchpad of websites, web apps, and AI tools built by Kaptan Krrish." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Ambient Background Orbs & Subtle Grid -->
-  <div class="bg-canvas" aria-hidden="true">
-    <div class="bg-orb orb-1"></div>
-    <div class="bg-orb orb-2"></div>
-    <div class="bg-grid"></div>
-  </div>
-
-  <!-- Top Navigation -->
+  <!-- Sticky Frosted Header -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand" aria-label="Home">
-        <span class="brand-mark">KK</span>
+      <a href="#" class="brand" aria-label="Kaptan Krrish Website Profiles Home">
+        <span class="brand-mark" aria-hidden="true">KK</span>
         <span class="brand-text">Kaptan Krrish</span>
+        <span class="brand-divider" aria-hidden="true">/</span>
+        <span class="brand-sub">Directory</span>
       </a>
 
       <div class="topbar-actions">
+        <button id="headerSearchBtn" class="search-trigger" type="button" aria-label="Focus search (Ctrl+K or /)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-trigger-text">Search...</span>
+          <span class="search-trigger-kbds" aria-hidden="true">
+            <kbd>Ctrl</kbd><kbd>K</kbd>
+          </span>
+        </button>
+
         <button id="exportBtn" class="btn btn-ghost btn-sm" type="button" title="Export your sites list as sites.js">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Export</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="btn-label">Export</span>
         </button>
-        <button id="themeToggle" class="btn btn-icon" type="button" aria-label="Toggle color theme" title="Toggle Light / Dark Mode">
-          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+
+        <button id="themeToggle" class="btn btn-icon btn-sm" type="button" aria-label="Toggle color theme" title="Toggle light / dark mode">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
+
         <button id="addSiteBtn" class="btn btn-primary btn-sm" type="button">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Add Website</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span class="btn-label-always">Add Website</span>
         </button>
       </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <!-- Hero / Profile Section -->
-    <section class="hero">
-      <div class="hero-card">
-        <div class="hero-avatar" id="profileAvatar">KK</div>
-        <div class="hero-info">
-          <div class="hero-badge-row">
-            <span class="status-pill status-live">
-              <span class="status-dot"></span>
-              <span id="profileRole">Creator &amp; Developer</span>
-            </span>
-            <span class="site-counter" id="siteCounter">0 Websites</span>
+    <!-- Compact Hero Bento Strip -->
+    <section class="hero-bento" aria-label="Profile overview and quick launch">
+      <div class="bento-card hero-identity-card">
+        <div class="hero-top">
+          <div class="hero-avatar" id="profileAvatar" aria-hidden="true">KK</div>
+          <div class="hero-heading-group">
+            <div class="hero-meta-row">
+              <span class="role-badge">
+                <span class="status-dot dot-live" aria-hidden="true"></span>
+                <span id="profileRole">Builder • AI &amp; Web Creator</span>
+              </span>
+              <span class="site-counter" id="siteCounter">0 Websites</span>
+            </div>
+            <h1 class="hero-title" id="profileName">Kaptan Krrish — Website Profiles</h1>
           </div>
-          <h1 class="hero-title" id="profileName">My Website Profiles</h1>
-          <p class="hero-bio" id="profileBio">
-            Every live website, creator suite, AI tool, and web app I build — collected in one fast, clean launchpad.
-          </p>
-          <div class="quick-launch-strip" aria-label="Featured live apps">
-            <a class="quick-chip" href="https://book-mode-reader.vercel.app/" target="_blank" rel="noopener noreferrer">📖 BookMode ↗</a>
-            <a class="quick-chip" href="https://folio-notebook-studio.vercel.app" target="_blank" rel="noopener noreferrer">📓 Folio Studio ↗</a>
-            <a class="quick-chip" href="https://naam-jap-counter-nine.vercel.app/" target="_blank" rel="noopener noreferrer">📿 Naam Jap ↗</a>
-            <a class="quick-chip" href="https://voxrep.vercel.app/" target="_blank" rel="noopener noreferrer">🏋️ VOXREP ↗</a>
-            <a class="quick-chip" href="https://blackboard-studio-two.vercel.app/" target="_blank" rel="noopener noreferrer">🖤 ObsidianBoard ↗</a>
-            <a class="quick-chip" href="https://dayflow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">📈 DayFlow ↗</a>
-            <a class="quick-chip" href="https://flexsheet-docs-react.vercel.app/" target="_blank" rel="noopener noreferrer">📊 FlexSheet Docs ↗</a>
-            <a class="quick-chip" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer">🚀 Kaptan OS ↗</a>
-            <a class="quick-chip" href="https://omnivault-react.vercel.app/" target="_blank" rel="noopener noreferrer">🗂️ OmniVault ↗</a>
+        </div>
+
+        <p class="hero-bio" id="profileBio">
+          Every live website, creator suite, AI tool, and web app I build — collected in one fast, clean launchpad.
+        </p>
+
+        <div class="quick-launch-row" aria-label="Featured live apps">
+          <span class="quick-label">Quick Launch</span>
+          <div class="quick-launch-strip">
+            <a class="quick-chip" href="https://book-mode-reader.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>BookMode</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://folio-notebook-studio.vercel.app" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span>Folio Studio</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://naam-jap-counter-nine.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              <span>Naam Jap</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://voxrep.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+              <span>VOXREP</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://blackboard-studio-two.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>
+              <span>ObsidianBoard</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://dayflow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span>DayFlow</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://flexsheet-docs-react.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+              <span>FlexSheet Docs</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Kaptan OS</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://omnivault-react.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span>OmniVault</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
         </div>
       </div>
+
+      <aside class="bento-card hero-stats-card" aria-label="Directory summary">
+        <div class="stat-item">
+          <span class="stat-label">Total Sites</span>
+          <span class="stat-value" id="statTotal">0</span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-label">Live</span>
+          <span class="stat-value stat-value-live">
+            <span class="status-dot dot-live" aria-hidden="true"></span>
+            <span id="statLive">0</span>
+          </span>
+        </div>
+        <div class="stat-divider" aria-hidden="true"></div>
+        <div class="stat-item">
+          <span class="stat-label">Categories</span>
+          <span class="stat-value" id="statCategories">0</span>
+        </div>
+      </aside>
     </section>
 
-    <!-- Controls: Search & Category Filters -->
+    <!-- Controls: Instant Search, View Toggle & Category Tabs -->
     <section class="controls" aria-label="Filter and search websites">
-      <div class="search-box">
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Search websites by name, URL, description, or tag..."
-          autocomplete="off"
-          aria-label="Search websites"
-        />
-        <kbd class="search-kbd">/</kbd>
+      <div class="controls-top">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Filter by name, domain, description, or tag..."
+            autocomplete="off"
+            aria-label="Search websites"
+          />
+          <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search" title="Clear search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+          <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+        </div>
+
+        <div class="density-toggle" role="group" aria-label="Layout view">
+          <button id="viewGridBtn" class="density-btn active" type="button" data-view="grid" aria-pressed="true" title="Grid view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="sr-only">Grid view</span>
+          </button>
+          <button id="viewListBtn" class="density-btn" type="button" data-view="list" aria-pressed="false" title="List view">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+            <span class="sr-only">List view</span>
+          </button>
+        </div>
       </div>
 
       <div class="filter-bar" id="categoryFilters" role="tablist" aria-label="Website categories">
@@ -96,7 +180,7 @@
       </div>
     </section>
 
-    <!-- Websites Grid -->
+    <!-- Websites Bento Directory -->
     <section class="grid-section" aria-label="Website directory">
       <div class="sites-grid" id="sitesGrid">
         <!-- Cards rendered dynamically by app.js -->
@@ -104,10 +188,15 @@
 
       <!-- Empty State -->
       <div class="empty-state hidden" id="emptyState">
-        <div class="empty-icon">🌐</div>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
         <h2>No matching websites found</h2>
-        <p>Try clearing your search or filter, or add a new website link to your profile hub.</p>
-        <button id="emptyAddBtn" class="btn btn-primary" type="button">+ Add Your First Website</button>
+        <p>Try clearing your search or category filter, or add a new website to your directory.</p>
+        <div class="empty-actions">
+          <button id="emptyClearBtn" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
+          <button id="emptyAddBtn" class="btn btn-primary btn-sm" type="button">Add Website</button>
+        </div>
       </div>
     </section>
   </main>
@@ -115,8 +204,15 @@
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
-      <p>Built for <strong id="footerOwner">Kaptan Krrish</strong> • Edit <code>sites.js</code> or click <strong>Add Website</strong> anytime.</p>
-      <button id="resetDemoBtn" class="btn-link" type="button" title="Restore default template items">Reset Local Edits</button>
+      <p>
+        Curated by <strong id="footerOwner">Kaptan Krrish</strong>
+        <span class="footer-sep" aria-hidden="true">·</span>
+        Edit <code>sites.js</code> or use <strong>Add Website</strong> &amp; <strong>Export</strong>
+      </p>
+      <div class="footer-actions">
+        <span class="footer-hint"><kbd>/</kbd> search <span class="footer-sep">·</span> <kbd>Esc</kbd> clear</span>
+        <button id="resetDemoBtn" class="btn-link" type="button" title="Restore default entries from sites.js">Reset Local Edits</button>
+      </div>
     </div>
   </footer>
 
@@ -124,9 +220,12 @@
   <div class="modal-backdrop hidden" id="siteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
-        <h2 id="modalTitle">Add New Website</h2>
-        <button class="btn btn-icon" id="closeModalBtn" type="button" aria-label="Close modal">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <div>
+          <h2 id="modalTitle">Add Website</h2>
+          <p class="modal-subtitle">Saved locally in your browser. Export <code>sites.js</code> to commit changes.</p>
+        </div>
+        <button class="btn btn-icon btn-sm" id="closeModalBtn" type="button" aria-label="Close modal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
         </button>
       </div>
 
@@ -135,30 +234,30 @@
 
         <div class="form-row">
           <div class="form-group flex-1">
-            <label for="siteTitle">Website Name <span class="req">*</span></label>
-            <input type="text" id="siteTitle" placeholder="e.g. AI Spiderweb Hub" required />
+            <label for="siteTitle">Website Name <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="siteTitle" placeholder="e.g. OmniVault — Workspace" required />
           </div>
           <div class="form-group w-icon">
-            <label for="siteIcon">Emoji / Icon</label>
-            <input type="text" id="siteIcon" placeholder="🚀" maxlength="4" />
+            <label for="siteIcon">Icon / Emoji</label>
+            <input type="text" id="siteIcon" placeholder="🌐" maxlength="4" />
           </div>
         </div>
 
         <div class="form-group">
-          <label for="siteUrl">Website URL <span class="req">*</span></label>
+          <label for="siteUrl">Website URL <span class="req" aria-hidden="true">*</span></label>
           <input type="url" id="siteUrl" placeholder="https://example.com" required />
         </div>
 
         <div class="form-row">
           <div class="form-group flex-1">
             <label for="siteCategory">Category</label>
-            <input type="text" id="siteCategory" list="categorySuggestions" placeholder="e.g. AI & Agents, Web Apps, Portfolio" />
+            <input type="text" id="siteCategory" list="categorySuggestions" placeholder="e.g. Productivity & Tools" />
             <datalist id="categorySuggestions">
-              <option value="AI & Agents"></option>
-              <option value="Web Apps"></option>
-              <option value="Portfolio"></option>
-              <option value="Tools"></option>
-              <option value="Experiments"></option>
+              <option value="Productivity & Tools"></option>
+              <option value="Mindfulness & Spiritual"></option>
+              <option value="AI & Search"></option>
+              <option value="Fitness & Health"></option>
+              <option value="Games & Entertainment"></option>
             </datalist>
           </div>
           <div class="form-group flex-1">
@@ -174,24 +273,27 @@
 
         <div class="form-group">
           <label for="siteDesc">Short Description</label>
-          <textarea id="siteDesc" rows="2" placeholder="What does this website do?"></textarea>
+          <textarea id="siteDesc" rows="2" placeholder="Concise summary of what this website does..."></textarea>
         </div>
 
         <div class="form-group">
-          <label for="siteTags">Tags (comma-separated)</label>
-          <input type="text" id="siteTags" placeholder="e.g. React, AI, Dashboard" />
+          <label for="siteTags">Tags <span class="label-hint">(comma-separated)</span></label>
+          <input type="text" id="siteTags" placeholder="e.g. Workspace, Cloud Sync, Export" />
         </div>
 
         <div class="modal-actions">
-          <button type="button" class="btn btn-ghost" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary" id="saveSiteBtn">Save Website</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="saveSiteBtn">Save Website</button>
         </div>
       </form>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastMessage"></span>
+  </div>
 
   <!-- Data & Logic -->
   <script src="sites.js"></script>
