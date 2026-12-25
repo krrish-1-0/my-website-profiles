@@ -16,6 +16,16 @@ window.PROFILE_CONFIG = {
 
 window.MY_WEBSITES = [
   {
+    id: "streamdesk-studio",
+    title: "StreamDesk Studio — Media Downloader",
+    url: "https://streamdesk-studio.vercel.app",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🎬",
+    description: "Futuristic media workspace for preparing MP3 audio and MP4 video from supported public links, with quality settings and download activity.",
+    tags: ["Media", "MP3", "MP4", "React"]
+  },
+  {
     id: "book-mode-reader",
     title: "BookMode — Full-Screen Book & Hardcover PDF Reader",
     url: "https://book-mode-reader.vercel.app/",
