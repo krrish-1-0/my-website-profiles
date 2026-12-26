@@ -61,6 +61,9 @@
   let viewMode = loadViewMode();
   let expandedTagCards = new Set();
   let toastTimer = null;
+  let pendingDeleteId = null;
+  let pendingReset = false;
+  let lastFocusedEl = null;
 
   // Helpers
   function escapeHtml(str) {
@@ -75,6 +78,7 @@
   function safeUrl(rawUrl) {
     const trimmed = String(rawUrl || '').trim();
     if (!trimmed) return '#';
+    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
     if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) return trimmed;
     return `https://${trimmed}`;
   }
@@ -181,7 +185,10 @@
   }
 
   function initTheme() {
-    const saved = localStorage.getItem(THEME_KEY) || 'dark';
+    let saved = 'dark';
+    try {
+      saved = localStorage.getItem(THEME_KEY) || 'dark';
+    } catch {}
     document.documentElement.setAttribute('data-theme', saved);
     applyThemeMeta(saved);
   }
@@ -190,7 +197,9 @@
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem(THEME_KEY, next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {}
     applyThemeMeta(next);
   }
 
@@ -259,12 +268,15 @@
     const overflowCount = tags.length - maxVisible;
 
     const chips = visible
-      .map((t) => `<span class="tag-chip">${escapeHtml(t)}</span>`)
+      .map((t) => `<button class="tag-chip" type="button" data-action="filter-tag" data-tag="${escapeHtml(t)}" title="Filter by ${escapeHtml(t)}">${escapeHtml(t)}</button>`)
       .join('');
 
     if (!isExpanded && overflowCount > 0) {
       const hiddenList = tags.slice(maxVisible).join(', ');
       return `<div class="site-tags">${chips}<button class="tag-chip tag-more" type="button" data-action="expand-tags" data-id="${escapeHtml(siteId)}" title="More tags: ${escapeHtml(hiddenList)}" aria-label="Show ${overflowCount} more tags">+${overflowCount}</button></div>`;
+    }
+    if (isExpanded && overflowCount > 0) {
+      return `<div class="site-tags">${chips}<button class="tag-chip tag-more" type="button" data-action="collapse-tags" data-id="${escapeHtml(siteId)}" aria-label="Show fewer tags">Less</button></div>`;
     }
 
     return `<div class="site-tags">${chips}</div>`;
@@ -355,6 +367,7 @@
 
   // Modal Logic
   function openModal(site = null) {
+    lastFocusedEl = document.activeElement;
     if (site) {
       modalTitle.textContent = 'Edit Website';
       siteIdInput.value = site.id;
@@ -377,6 +390,10 @@
 
   function closeModal() {
     siteModal.classList.add('hidden');
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   function handleFormSubmit(e) {
@@ -476,7 +493,14 @@
   viewListBtn.addEventListener('click', () => setViewMode('list'));
 
   resetDemoBtn.addEventListener('click', () => {
-    localStorage.removeItem(STORAGE_KEY);
+    if (!pendingReset) {
+      pendingReset = true;
+      showToast('Click Reset again to restore default sites.js');
+      setTimeout(() => { pendingReset = false; }, 3500);
+      return;
+    }
+    pendingReset = false;
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
     sites = Array.isArray(window.MY_WEBSITES) ? [...window.MY_WEBSITES] : [];
     expandedTagCards.clear();
     clearFilters();
@@ -511,6 +535,17 @@
       const id = btn.getAttribute('data-id');
       expandedTagCards.add(id);
       renderSites();
+    } else if (action === 'collapse-tags') {
+      const id = btn.getAttribute('data-id');
+      expandedTagCards.delete(id);
+      renderSites();
+    } else if (action === 'filter-tag') {
+      const tag = btn.getAttribute('data-tag') || '';
+      searchInput.value = tag;
+      searchQuery = tag;
+      syncSearchChrome();
+      renderSites();
+      showToast(`Filtered by tag: ${tag}`);
     } else if (action === 'copy') {
       const url = btn.getAttribute('data-url');
       try {
@@ -526,13 +561,19 @@
     } else if (action === 'delete') {
       const id = btn.getAttribute('data-id');
       const target = sites.find((s) => s.id === id);
-      if (target && confirm(`Remove "${target.title}" from your website directory?`)) {
-        sites = sites.filter((s) => s.id !== id);
-        expandedTagCards.delete(id);
-        saveSites();
-        renderAll();
-        showToast(`Removed "${target.title}"`);
+      if (!target) return;
+      if (pendingDeleteId !== id) {
+        pendingDeleteId = id;
+        showToast(`Click delete again to remove "${target.title}"`);
+        setTimeout(() => { if (pendingDeleteId === id) pendingDeleteId = null; }, 3500);
+        return;
       }
+      pendingDeleteId = null;
+      sites = sites.filter((s) => s.id !== id);
+      expandedTagCards.delete(id);
+      saveSites();
+      renderAll();
+      showToast(`Removed "${target.title}"`);
     }
   });
 
