@@ -2,6 +2,8 @@
   'use strict';
 
   const STORAGE_KEY = 'webhub_sites_v1';
+  const PINS_KEY = 'webhub_pins_v1';
+  const SORT_KEY = 'webhub_sort_v1';
   const THEME_KEY = 'webhub_theme';
   const VIEW_KEY = 'webhub_view';
 
@@ -21,6 +23,7 @@
   const searchInput = document.getElementById('searchInput');
   const clearSearchBtn = document.getElementById('clearSearchBtn');
   const searchKbd = document.getElementById('searchKbd');
+  const sortSelect = document.getElementById('sortSelect');
   const categoryFiltersEl = document.getElementById('categoryFilters');
   const sitesGridEl = document.getElementById('sitesGrid');
   const emptyStateEl = document.getElementById('emptyState');
@@ -32,6 +35,8 @@
   const addSiteBtn = document.getElementById('addSiteBtn');
   const emptyAddBtn = document.getElementById('emptyAddBtn');
   const emptyClearBtn = document.getElementById('emptyClearBtn');
+  const importBtn = document.getElementById('importBtn');
+  const importFileInput = document.getElementById('importFileInput');
   const exportBtn = document.getElementById('exportBtn');
   const resetDemoBtn = document.getElementById('resetDemoBtn');
 
@@ -46,6 +51,7 @@
   const siteTitleInput = document.getElementById('siteTitle');
   const siteIconInput = document.getElementById('siteIcon');
   const siteUrlInput = document.getElementById('siteUrl');
+  const siteRepoInput = document.getElementById('siteRepo');
   const siteCategoryInput = document.getElementById('siteCategory');
   const siteStatusInput = document.getElementById('siteStatus');
   const siteDescInput = document.getElementById('siteDesc');
@@ -56,6 +62,8 @@
 
   // State
   let sites = loadSites();
+  let pinnedIds = loadPins();
+  let sortMode = loadSortMode();
   let activeCategory = 'All';
   let searchQuery = '';
   let viewMode = loadViewMode();
@@ -123,16 +131,29 @@
 
   // Storage
   function loadSites() {
+    const defaults = Array.isArray(window.MY_WEBSITES) ? window.MY_WEBSITES : [];
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          // Backfill repo URLs from defaults and append any newly added default sites
+          const byId = new Map(defaults.map((d) => [d.id, d]));
+          const existingIds = new Set(parsed.map((s) => s.id));
+          const merged = parsed.map((s) => {
+            const def = byId.get(s.id);
+            return def && !s.repo && def.repo ? { ...s, repo: def.repo } : s;
+          });
+          defaults.forEach((d) => {
+            if (!existingIds.has(d.id)) merged.push({ ...d });
+          });
+          return merged;
+        }
       }
     } catch {
       // Fallback to window.MY_WEBSITES
     }
-    return Array.isArray(window.MY_WEBSITES) ? [...window.MY_WEBSITES] : [];
+    return defaults.map((d) => ({ ...d }));
   }
 
   function saveSites() {
@@ -141,6 +162,40 @@
     } catch {
       showToast('Could not save to browser storage.');
     }
+  }
+
+  function loadPins() {
+    try {
+      const saved = localStorage.getItem(PINS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) return new Set(parsed);
+      }
+    } catch {}
+    return new Set();
+  }
+
+  function savePins() {
+    try {
+      localStorage.setItem(PINS_KEY, JSON.stringify(Array.from(pinnedIds)));
+    } catch {}
+  }
+
+  function loadSortMode() {
+    try {
+      const saved = localStorage.getItem(SORT_KEY);
+      if (['default', 'az', 'za', 'category'].includes(saved)) return saved;
+    } catch {}
+    return 'default';
+  }
+
+  function setSortMode(mode) {
+    sortMode = ['default', 'az', 'za', 'category'].includes(mode) ? mode : 'default';
+    if (sortSelect) sortSelect.value = sortMode;
+    try {
+      localStorage.setItem(SORT_KEY, sortMode);
+    } catch {}
+    renderSites();
   }
 
   function loadViewMode() {
@@ -156,9 +211,7 @@
     viewMode = mode === 'list' ? 'list' : 'grid';
     try {
       localStorage.setItem(VIEW_KEY, viewMode);
-    } catch {
-      // Ignore storage failures
-    }
+    } catch {}
     sitesGridEl.classList.toggle('view-list', viewMode === 'list');
     const isGrid = viewMode === 'grid';
     viewGridBtn.classList.toggle('active', isGrid);
@@ -215,21 +268,27 @@
 
   function renderCategories() {
     const counts = new Map();
+    let pinnedCount = 0;
     sites.forEach((site) => {
       const cat = (site.category || 'Uncategorized').trim();
       counts.set(cat, (counts.get(cat) || 0) + 1);
+      if (pinnedIds.has(site.id)) pinnedCount++;
     });
 
-    const categories = ['All', ...Array.from(counts.keys())];
+    const categories = ['All'];
+    if (pinnedCount > 0) categories.push('Pinned');
+    categories.push(...Array.from(counts.keys()));
+
     if (!categories.includes(activeCategory)) {
       activeCategory = 'All';
     }
 
     categoryFiltersEl.innerHTML = categories
       .map((cat) => {
-        const count = cat === 'All' ? sites.length : counts.get(cat) || 0;
+        const count = cat === 'All' ? sites.length : cat === 'Pinned' ? pinnedCount : (counts.get(cat) || 0);
+        const label = cat === 'Pinned' ? '★ Pinned' : cat;
         const isActive = cat === activeCategory;
-        return `<button class="filter-pill ${isActive ? 'active' : ''}" data-category="${escapeHtml(cat)}" type="button" role="tab" aria-selected="${isActive}"><span>${escapeHtml(cat)}</span><span class="filter-count">${count}</span></button>`;
+        return `<button class="filter-pill ${isActive ? 'active' : ''}" data-category="${escapeHtml(cat)}" type="button" role="tab" aria-selected="${isActive}"><span>${escapeHtml(label)}</span><span class="filter-count">${count}</span></button>`;
       })
       .join('');
 
@@ -238,15 +297,19 @@
 
   function getFilteredSites() {
     const q = searchQuery.trim().toLowerCase();
-    return sites.filter((site) => {
+    const filtered = sites.filter((site) => {
       const cat = (site.category || 'Uncategorized').trim();
-      const matchesCat = activeCategory === 'All' || cat === activeCategory;
-      if (!matchesCat) return false;
+      if (activeCategory === 'Pinned') {
+        if (!pinnedIds.has(site.id)) return false;
+      } else if (activeCategory !== 'All' && cat !== activeCategory) {
+        return false;
+      }
 
       if (!q) return true;
       const haystack = [
         site.title,
         site.url,
+        site.repo,
         site.category,
         site.description,
         site.status,
@@ -256,6 +319,18 @@
         .toLowerCase();
       return haystack.includes(q);
     });
+
+    const sorted = [...filtered];
+    if (sortMode === 'az') {
+      sorted.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+    } else if (sortMode === 'za') {
+      sorted.sort((a, b) => (b.title || '').localeCompare(a.title || ''));
+    } else if (sortMode === 'category') {
+      sorted.sort((a, b) => (a.category || '').localeCompare(b.category || '') || (a.title || '').localeCompare(b.title || ''));
+    } else {
+      sorted.sort((a, b) => Number(pinnedIds.has(b.id)) - Number(pinnedIds.has(a.id)));
+    }
+    return sorted;
   }
 
   function renderTagsMarkup(siteId, rawTags) {
@@ -296,14 +371,22 @@
     sitesGridEl.innerHTML = filtered
       .map((site) => {
         const url = safeUrl(site.url);
+        const repoUrl = site.repo ? safeUrl(site.repo) : '';
         const domain = getDomain(url);
         const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
         const status = site.status || 'Live';
         const dotClass = getStatusDotClass(status);
         const tagsHtml = renderTagsMarkup(site.id, site.tags);
+        const isPinned = pinnedIds.has(site.id);
+
+        const repoBtn = repoUrl && repoUrl !== '#'
+          ? `<a class="btn-card-icon" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" title="View GitHub repository" aria-label="View GitHub repository for ${escapeHtml(site.title)}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            </a>`
+          : '';
 
         return `
-          <article class="site-card" data-id="${escapeHtml(site.id)}">
+          <article class="site-card ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(site.id)}">
             <div class="card-main">
               <div class="card-head">
                 <div class="card-identity">
@@ -315,10 +398,15 @@
                     </div>
                   </div>
                 </div>
-                <span class="card-status" title="Status: ${escapeHtml(status)}">
-                  <span class="status-dot ${dotClass}" aria-hidden="true"></span>
-                  <span class="status-label">${escapeHtml(status)}</span>
-                </span>
+                <div class="card-head-right">
+                  <button class="btn-pin ${isPinned ? 'active' : ''}" type="button" data-action="pin" data-id="${escapeHtml(site.id)}" title="${isPinned ? 'Unpin website' : 'Pin website'}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(site.title)}" aria-pressed="${isPinned}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                  </button>
+                  <span class="card-status" title="Status: ${escapeHtml(status)}">
+                    <span class="status-dot ${dotClass}" aria-hidden="true"></span>
+                    <span class="status-label">${escapeHtml(status)}</span>
+                  </span>
+                </div>
               </div>
 
               <p class="site-desc" title="${escapeHtml(site.description || '')}">${escapeHtml(site.description || 'No description added yet.')}</p>
@@ -332,6 +420,7 @@
               </div>
               <div class="card-actions-right">
                 <div class="card-utility-actions">
+                  ${repoBtn}
                   <button class="btn-card-icon" type="button" data-action="copy" data-url="${escapeHtml(url)}" title="Copy link" aria-label="Copy link for ${escapeHtml(site.title)}">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                   </button>
@@ -374,6 +463,7 @@
       siteTitleInput.value = site.title || '';
       siteIconInput.value = site.icon || '';
       siteUrlInput.value = site.url || '';
+      if (siteRepoInput) siteRepoInput.value = site.repo || '';
       siteCategoryInput.value = site.category || '';
       siteStatusInput.value = site.status || 'Live';
       siteDescInput.value = site.description || '';
@@ -401,6 +491,8 @@
     const id = siteIdInput.value.trim();
     const title = siteTitleInput.value.trim();
     const url = safeUrl(siteUrlInput.value);
+    const repoRaw = siteRepoInput ? siteRepoInput.value.trim() : '';
+    const repo = repoRaw ? safeUrl(repoRaw) : '';
     const icon = siteIconInput.value.trim() || '🌐';
     const category = siteCategoryInput.value.trim() || 'Productivity & Tools';
     const status = siteStatusInput.value;
@@ -417,7 +509,7 @@
 
     if (id) {
       sites = sites.map((s) =>
-        s.id === id ? { ...s, title, url, icon, category, status, description, tags } : s
+        s.id === id ? { ...s, title, url, repo: repo === '#' ? '' : repo, icon, category, status, description, tags } : s
       );
       expandedTagCards.delete(id);
       showToast(`Updated "${title}"`);
@@ -426,6 +518,7 @@
         id: `site-${Date.now()}`,
         title,
         url,
+        ...(repo && repo !== '#' ? { repo } : {}),
         icon,
         category,
         status,
@@ -459,6 +552,38 @@
     showToast('Exported sites.js — replace your local file to commit permanently.');
   }
 
+  // Import sites from JSON or exported sites.js
+  function handleImportFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const text = String(reader.result || '');
+        let parsed = null;
+        if (file.name.endsWith('.json')) {
+          parsed = JSON.parse(text);
+        } else {
+          const match = text.match(/window\.MY_WEBSITES\s*=\s*(\[[\s\S]*\]);?/);
+          if (match) parsed = JSON.parse(match[1]);
+        }
+        if (!Array.isArray(parsed) || parsed.length === 0) {
+          showToast('No valid website entries found in file.');
+          return;
+        }
+        sites = parsed.filter((s) => s && s.title && s.url);
+        saveSites();
+        renderAll();
+        showToast(`Imported ${sites.length} websites`);
+      } catch {
+        showToast('Could not parse file — use exported sites.js or JSON array.');
+      } finally {
+        importFileInput.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
   function clearFilters() {
     activeCategory = 'All';
     searchQuery = '';
@@ -474,6 +599,16 @@
   closeModalBtn.addEventListener('click', closeModal);
   cancelModalBtn.addEventListener('click', closeModal);
   exportBtn.addEventListener('click', exportSitesJs);
+
+  if (importBtn && importFileInput) {
+    importBtn.addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', handleImportFile);
+  }
+
+  if (sortSelect) {
+    sortSelect.value = sortMode;
+    sortSelect.addEventListener('change', (e) => setSortMode(e.target.value));
+  }
 
   if (headerSearchBtn) {
     headerSearchBtn.addEventListener('click', focusSearch);
@@ -501,7 +636,7 @@
     }
     pendingReset = false;
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
-    sites = Array.isArray(window.MY_WEBSITES) ? [...window.MY_WEBSITES] : [];
+    sites = Array.isArray(window.MY_WEBSITES) ? window.MY_WEBSITES.map((d) => ({ ...d })) : [];
     expandedTagCards.clear();
     clearFilters();
     showToast('Restored default sites from sites.js');
@@ -531,7 +666,18 @@
     if (!btn) return;
 
     const action = btn.getAttribute('data-action');
-    if (action === 'expand-tags') {
+    if (action === 'pin') {
+      const id = btn.getAttribute('data-id');
+      if (pinnedIds.has(id)) {
+        pinnedIds.delete(id);
+        showToast('Unpinned website');
+      } else {
+        pinnedIds.add(id);
+        showToast('Pinned to top');
+      }
+      savePins();
+      renderAll();
+    } else if (action === 'expand-tags') {
       const id = btn.getAttribute('data-id');
       expandedTagCards.add(id);
       renderSites();
@@ -570,7 +716,9 @@
       }
       pendingDeleteId = null;
       sites = sites.filter((s) => s.id !== id);
+      pinnedIds.delete(id);
       expandedTagCards.delete(id);
+      savePins();
       saveSites();
       renderAll();
       showToast(`Removed "${target.title}"`);

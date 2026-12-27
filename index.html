@@ -7,6 +7,26 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Kaptan Krrish — Website Profiles</title>
   <meta name="description" content="A curated directory and launchpad of websites, web apps, and AI tools built by Kaptan Krrish." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kaptan Krrish — Website Profiles" />
+  <meta property="og:description" content="Every live website, creator suite, AI tool, and web app built by Kaptan Krrish — collected in one fast, clean launchpad." />
+  <meta property="og:url" content="https://my-website-profiles.vercel.app/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Kaptan Krrish — Website Profiles" />
+  <meta name="twitter:description" content="A curated directory and launchpad of websites, web apps, and AI tools built by Kaptan Krrish." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%234f8cff' stroke-opacity='.45' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23eef0f4'%3EKK%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('webhub_theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.setAttribute('data-theme', t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'light' ? '#f6f7f9' : '#0b0c10');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -31,6 +51,12 @@
             <kbd>Ctrl</kbd><kbd>K</kbd>
           </span>
         </button>
+
+        <button id="importBtn" class="btn btn-ghost btn-sm" type="button" title="Import sites from JSON or sites.js">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span class="btn-label">Import</span>
+        </button>
+        <input type="file" id="importFileInput" accept=".json,.js" class="hidden" aria-hidden="true" />
 
         <button id="exportBtn" class="btn btn-ghost btn-sm" type="button" title="Export your sites list as sites.js">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -145,7 +171,7 @@
       </aside>
     </section>
 
-    <!-- Controls: Instant Search, View Toggle & Category Tabs -->
+    <!-- Controls: Instant Search, Sort, View Toggle & Category Tabs -->
     <section class="controls" aria-label="Filter and search websites">
       <div class="controls-top">
         <div class="search-box">
@@ -162,6 +188,15 @@
           </button>
           <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
         </div>
+
+        <label class="sort-control" aria-label="Sort websites">
+          <select id="sortSelect" class="sort-select" title="Sort websites">
+            <option value="default">Pinned First</option>
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+            <option value="category">Category</option>
+          </select>
+        </label>
 
         <div class="density-toggle" role="group" aria-label="Layout view">
           <button id="viewGridBtn" class="density-btn active" type="button" data-view="grid" aria-pressed="true" title="Grid view">
@@ -243,9 +278,15 @@
           </div>
         </div>
 
-        <div class="form-group">
-          <label for="siteUrl">Website URL <span class="req" aria-hidden="true">*</span></label>
-          <input type="url" id="siteUrl" placeholder="https://example.com" required />
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="siteUrl">Website URL <span class="req" aria-hidden="true">*</span></label>
+            <input type="url" id="siteUrl" placeholder="https://example.com" required />
+          </div>
+          <div class="form-group flex-1">
+            <label for="siteRepo">GitHub Repo <span class="label-hint">(optional)</span></label>
+            <input type="url" id="siteRepo" placeholder="https://github.com/user/repo" />
+          </div>
         </div>
 
         <div class="form-row">

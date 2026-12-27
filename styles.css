@@ -1436,3 +1436,72 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+
+/* Sort Control & Pin Button Upgrades */
+.sort-control {
+  flex-shrink: 0;
+}
+
+.sort-select {
+  height: 38px;
+  padding: 0 28px 0 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.16s var(--ease), color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+
+.sort-select:hover {
+  color: var(--ink-primary);
+  border-color: var(--border-hover);
+  background: var(--bg-surface-hover);
+}
+
+.card-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn-pin {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.15s var(--ease), color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.site-card:hover .btn-pin,
+.site-card:focus-within .btn-pin,
+.btn-pin.active {
+  opacity: 1;
+}
+
+.btn-pin:hover {
+  color: #f59e0b;
+  background: var(--bg-subtle-hover);
+}
+
+.btn-pin.active {
+  color: #f59e0b;
+}
+
+.site-card.is-pinned {
+  border-color: rgba(245, 158, 11, 0.32);
+}
+
+.site-card:hover {
+  transform: translateY(-1px);
+}
