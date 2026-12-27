@@ -1505,3 +1505,32 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .site-card:hover {
   transform: translateY(-1px);
 }
+
+
+/* === Kaptan Krrish Website Profiles — Non-Breaking Polish Layer === */
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { background-image: radial-gradient(60% 36% at 50% 0%, var(--accent-soft), transparent 72%); }
+::selection { background: var(--accent-soft); color: var(--ink-primary); }
+h1, h2, h3 { text-wrap: balance; }
+.site-card {
+  transition: transform 160ms var(--ease), border-color 160ms var(--ease), background-color 160ms var(--ease), box-shadow 180ms var(--ease);
+}
+.site-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.04) inset, 0 12px 28px -18px rgba(0, 0, 0, 0.45);
+}
+.site-card.is-pinned:hover { border-color: rgba(245, 158, 11, 0.5); }
+.site-card:active { transform: translateY(0) scale(0.996); }
+.site-card, .btn-pin, .sort-select, button, a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-pin:focus-visible, .sort-select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+*::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); background-clip: content-box; }
+@media (max-width: 640px) {
+  .btn-pin { width: 32px; height: 32px; }
+  .sort-select { min-height: 36px; }
+}
