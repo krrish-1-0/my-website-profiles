@@ -1534,3 +1534,14 @@ h1, h2, h3 { text-wrap: balance; }
   .btn-pin { width: 32px; height: 32px; }
   .sort-select { min-height: 36px; }
 }
+
+/* === Discoverable Utility Actions & Bento Spotlight First Pinned Card === */
+.card-utility-actions { opacity: 0.48; transform: translateX(0); }
+.site-card:hover .card-utility-actions, .site-card:focus-within .card-utility-actions { opacity: 1; }
+@media (min-width: 1025px) {
+  .sites-grid:not(.view-list) .site-card.is-pinned:first-child {
+    grid-column: span 2;
+    background: linear-gradient(135deg, var(--bg-surface) 0%, var(--bg-elevated) 100%);
+  }
+  .sites-grid:not(.view-list) .site-card.is-pinned:first-child .site-desc { -webkit-line-clamp: 3; }
+}
