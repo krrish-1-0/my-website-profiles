@@ -1,0 +1,16 @@
+{
+  "name": "Kaptan Krrish — Website Profiles",
+  "short_name": "KK Profiles",
+  "description": "A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0b0c10",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%234f8cff' stroke-opacity='.55' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23eef0f4'%3EKK%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

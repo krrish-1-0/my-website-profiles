@@ -1545,3 +1545,209 @@ h1, h2, h3 { text-wrap: balance; }
   }
   .sites-grid:not(.view-list) .site-card.is-pinned:first-child .site-desc { -webkit-line-clamp: 3; }
 }
+
+
+/* ==========================================================================
+   Next-Level Upgrades: Skip Link, Command Palette, Spotlight Sheen,
+   Category Distribution Bar & Staggered Reveal
+   ========================================================================== */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 200;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-solid);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { left: 16px; }
+
+.quick-chip-accent {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+  color: var(--ink-primary);
+}
+.quick-chip-accent svg,
+.quick-chip-accent .chip-arrow {
+  color: var(--accent);
+}
+.quick-chip-accent:hover {
+  background: var(--accent-solid);
+  border-color: transparent;
+  color: #ffffff;
+}
+.quick-chip-accent:hover svg,
+.quick-chip-accent:hover .chip-arrow {
+  color: #ffffff;
+}
+
+/* Category distribution segmented bar */
+.stat-bar-wrap {
+  padding-top: 4px;
+}
+.stat-bar {
+  display: flex;
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+  gap: 2px;
+}
+.stat-bar-seg {
+  height: 100%;
+  border-radius: 999px;
+  min-width: 6px;
+  transition: width 0.35s var(--ease);
+}
+
+/* Interactive cursor spotlight sheen on cards */
+.site-card {
+  position: relative;
+  overflow: hidden;
+  animation: cardReveal 0.28s var(--ease) both;
+}
+.site-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    var(--accent-soft),
+    transparent 65%
+  );
+  transition: opacity 0.25s var(--ease);
+}
+.site-card:hover::before {
+  opacity: 0.75;
+}
+.site-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes cardReveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.recent-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Spotlight Command Palette (Ctrl+K) */
+.cmd-palette {
+  width: 100%;
+  max-width: 560px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hover);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  animation: modalIn 0.16s var(--ease);
+}
+.cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+.cmd-icon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.cmd-input-row input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--ink-primary);
+  font-size: 0.92rem;
+  outline: none;
+}
+.cmd-input-row input::placeholder {
+  color: var(--ink-muted);
+}
+.cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 8px;
+}
+.cmd-group-label {
+  padding: 8px 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+}
+.cmd-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 10px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+.cmd-item:hover,
+.cmd-item.is-active {
+  background: var(--accent-soft);
+  color: var(--ink-primary);
+}
+.cmd-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.cmd-item-icon {
+  font-size: 0.95rem;
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.cmd-item-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+.cmd-item-meta {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+.cmd-foot {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-canvas);
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+.cmd-foot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

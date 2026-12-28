@@ -5,16 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0b0c10" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>Kaptan Krrish — Website Profiles</title>
-  <meta name="description" content="A curated directory and launchpad of websites, web apps, and AI tools built by Kaptan Krrish." />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Kaptan Krrish — Website Profiles &amp; Research Launchpad</title>
+  <meta name="description" content="A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish." />
+  <link rel="canonical" href="https://my-website-profiles.vercel.app/" />
+  <link rel="manifest" href="manifest.json" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Kaptan Krrish — Website Profiles" />
-  <meta property="og:description" content="Every live website, creator suite, AI tool, and web app built by Kaptan Krrish — collected in one fast, clean launchpad." />
+  <meta property="og:title" content="Kaptan Krrish — Website Profiles & Research Launchpad" />
+  <meta property="og:description" content="Every live website, creator suite, AI research engine, and web app built by Kaptan Krrish — collected in one fast, clean launchpad." />
   <meta property="og:url" content="https://my-website-profiles.vercel.app/" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Kaptan Krrish — Website Profiles" />
-  <meta name="twitter:description" content="A curated directory and launchpad of websites, web apps, and AI tools built by Kaptan Krrish." />
+  <meta name="twitter:description" content="A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%234f8cff' stroke-opacity='.45' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23eef0f4'%3EKK%3C/text%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "name": "Kaptan Krrish — Website Profiles",
+      "url": "https://my-website-profiles.vercel.app/",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Kaptan Krrish",
+        "jobTitle": "Builder • AI & Web Creator",
+        "url": "https://my-website-profiles.vercel.app/"
+      }
+    }
+  </script>
   <script>
     (function () {
       try {
@@ -33,6 +50,8 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">Skip to directory</a>
+
   <!-- Sticky Frosted Header -->
   <header class="topbar">
     <div class="container topbar-inner">
@@ -44,9 +63,9 @@
       </a>
 
       <div class="topbar-actions">
-        <button id="headerSearchBtn" class="search-trigger" type="button" aria-label="Focus search (Ctrl+K or /)">
+        <button id="headerSearchBtn" class="search-trigger" type="button" aria-label="Open Command Palette (Ctrl+K)">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="search-trigger-text">Search...</span>
+          <span class="search-trigger-text">Command Palette...</span>
           <span class="search-trigger-kbds" aria-hidden="true">
             <kbd>Ctrl</kbd><kbd>K</kbd>
           </span>
@@ -76,7 +95,7 @@
     </div>
   </header>
 
-  <main class="container main-content">
+  <main id="mainContent" class="container main-content">
     <!-- Compact Hero Bento Strip -->
     <section class="hero-bento" aria-label="Profile overview and quick launch">
       <div class="bento-card hero-identity-card">
@@ -101,6 +120,16 @@
         <div class="quick-launch-row" aria-label="Featured live apps">
           <span class="quick-label">Quick Launch</span>
           <div class="quick-launch-strip">
+            <a class="quick-chip quick-chip-accent" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              <span>Lumina Research</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a class="quick-chip" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span>Kaptan OS</span>
+              <span class="chip-arrow" aria-hidden="true">↗</span>
+            </a>
             <a class="quick-chip" href="https://book-mode-reader.vercel.app/" target="_blank" rel="noopener noreferrer">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
               <span>BookMode</span>
@@ -136,11 +165,6 @@
               <span>FlexSheet Docs</span>
               <span class="chip-arrow" aria-hidden="true">↗</span>
             </a>
-            <a class="quick-chip" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span>Kaptan OS</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
             <a class="quick-chip" href="https://omnivault-react.vercel.app/" target="_blank" rel="noopener noreferrer">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
               <span>OmniVault</span>
@@ -168,6 +192,9 @@
           <span class="stat-label">Categories</span>
           <span class="stat-value" id="statCategories">0</span>
         </div>
+        <div class="stat-bar-wrap" aria-hidden="true">
+          <div class="stat-bar" id="statCategoryBar"></div>
+        </div>
       </aside>
     </section>
 
@@ -192,6 +219,7 @@
         <label class="sort-control" aria-label="Sort websites">
           <select id="sortSelect" class="sort-select" title="Sort websites">
             <option value="default">Pinned First</option>
+            <option value="recent">Recently Opened</option>
             <option value="az">Name A–Z</option>
             <option value="za">Name Z–A</option>
             <option value="category">Category</option>
@@ -213,6 +241,7 @@
       <div class="filter-bar" id="categoryFilters" role="tablist" aria-label="Website categories">
         <!-- Populated dynamically by app.js -->
       </div>
+      <div id="resultsAnnouncement" class="sr-only" aria-live="polite"></div>
     </section>
 
     <!-- Websites Bento Directory -->
@@ -227,9 +256,10 @@
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </div>
         <h2>No matching websites found</h2>
-        <p>Try clearing your search or category filter, or add a new website to your directory.</p>
+        <p>Try clearing your search or category filter, or launch a live web search in Lumina Research.</p>
         <div class="empty-actions">
           <button id="emptyClearBtn" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
+          <a id="emptyResearchBtn" class="btn btn-ghost btn-sm" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer">Research in Lumina ↗</a>
           <button id="emptyAddBtn" class="btn btn-primary btn-sm" type="button">Add Website</button>
         </div>
       </div>
@@ -245,11 +275,28 @@
         Edit <code>sites.js</code> or use <strong>Add Website</strong> &amp; <strong>Export</strong>
       </p>
       <div class="footer-actions">
-        <span class="footer-hint"><kbd>/</kbd> search <span class="footer-sep">·</span> <kbd>Esc</kbd> clear</span>
+        <span class="footer-hint"><kbd>Ctrl</kbd><kbd>K</kbd> palette <span class="footer-sep">·</span> <kbd>/</kbd> filter <span class="footer-sep">·</span> <kbd>Esc</kbd> clear</span>
         <button id="resetDemoBtn" class="btn-link" type="button" title="Restore default entries from sites.js">Reset Local Edits</button>
       </div>
     </div>
   </footer>
+
+  <!-- Spotlight Command Palette Modal (Ctrl+K) -->
+  <div class="modal-backdrop hidden" id="cmdModal" role="dialog" aria-modal="true" aria-label="Command Palette">
+    <div class="cmd-palette">
+      <div class="cmd-input-row">
+        <svg class="cmd-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmdInput" placeholder="Jump to a website, run an action, or research anything in Lumina..." autocomplete="off" aria-label="Command Palette search" />
+        <kbd>Esc</kbd>
+      </div>
+      <div class="cmd-list" id="cmdList" role="listbox"></div>
+      <div class="cmd-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>↵</kbd> run</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
 
   <!-- Add / Edit Website Modal -->
   <div class="modal-backdrop hidden" id="siteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">

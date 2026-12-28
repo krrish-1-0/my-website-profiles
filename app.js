@@ -3,9 +3,13 @@
 
   const STORAGE_KEY = 'webhub_sites_v1';
   const PINS_KEY = 'webhub_pins_v1';
+  const RECENTS_KEY = 'webhub_recents_v1';
   const SORT_KEY = 'webhub_sort_v1';
   const THEME_KEY = 'webhub_theme';
   const VIEW_KEY = 'webhub_view';
+  const LUMINA_BASE = 'https://lumina-ai-search.vercel.app/';
+
+  const CAT_COLORS = ['#4f8cff', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
 
   // DOM Elements
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -18,6 +22,7 @@
   const statTotalEl = document.getElementById('statTotal');
   const statLiveEl = document.getElementById('statLive');
   const statCategoriesEl = document.getElementById('statCategories');
+  const statCategoryBarEl = document.getElementById('statCategoryBar');
 
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   const searchInput = document.getElementById('searchInput');
@@ -25,8 +30,10 @@
   const searchKbd = document.getElementById('searchKbd');
   const sortSelect = document.getElementById('sortSelect');
   const categoryFiltersEl = document.getElementById('categoryFilters');
+  const resultsAnnouncementEl = document.getElementById('resultsAnnouncement');
   const sitesGridEl = document.getElementById('sitesGrid');
   const emptyStateEl = document.getElementById('emptyState');
+  const emptyResearchBtn = document.getElementById('emptyResearchBtn');
 
   const viewGridBtn = document.getElementById('viewGridBtn');
   const viewListBtn = document.getElementById('viewListBtn');
@@ -39,6 +46,11 @@
   const importFileInput = document.getElementById('importFileInput');
   const exportBtn = document.getElementById('exportBtn');
   const resetDemoBtn = document.getElementById('resetDemoBtn');
+
+  // Command Palette Elements
+  const cmdModal = document.getElementById('cmdModal');
+  const cmdInput = document.getElementById('cmdInput');
+  const cmdList = document.getElementById('cmdList');
 
   // Modal Elements
   const siteModal = document.getElementById('siteModal');
@@ -63,6 +75,7 @@
   // State
   let sites = loadSites();
   let pinnedIds = loadPins();
+  let recentsMap = loadRecents(); // { [siteId]: timestamp }
   let sortMode = loadSortMode();
   let activeCategory = 'All';
   let searchQuery = '';
@@ -72,6 +85,8 @@
   let pendingDeleteId = null;
   let pendingReset = false;
   let lastFocusedEl = null;
+  let cmdActiveIdx = 0;
+  let cmdItems = [];
 
   // Helpers
   function escapeHtml(str) {
@@ -98,6 +113,11 @@
     } catch {
       return url;
     }
+  }
+
+  function buildLuminaUrl(query) {
+    const q = String(query || '').trim();
+    return q ? `${LUMINA_BASE}?q=${encodeURIComponent(q)}` : LUMINA_BASE;
   }
 
   function getStatusDotClass(status) {
@@ -127,6 +147,9 @@
     const hasText = Boolean(searchInput.value);
     if (clearSearchBtn) clearSearchBtn.classList.toggle('hidden', !hasText);
     if (searchKbd) searchKbd.classList.toggle('hidden', hasText);
+    if (emptyResearchBtn) {
+      emptyResearchBtn.href = buildLuminaUrl(searchQuery.trim() || 'latest AI web apps');
+    }
   }
 
   // Storage
@@ -137,7 +160,6 @@
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          // Backfill repo URLs from defaults and append any newly added default sites
           const byId = new Map(defaults.map((d) => [d.id, d]));
           const existingIds = new Set(parsed.map((s) => s.id));
           const merged = parsed.map((s) => {
@@ -150,9 +172,7 @@
           return merged;
         }
       }
-    } catch {
-      // Fallback to window.MY_WEBSITES
-    }
+    } catch {}
     return defaults.map((d) => ({ ...d }));
   }
 
@@ -181,16 +201,36 @@
     } catch {}
   }
 
+  function loadRecents() {
+    try {
+      const saved = localStorage.getItem(RECENTS_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+      }
+    } catch {}
+    return {};
+  }
+
+  function recordVisit(siteId) {
+    if (!siteId) return;
+    recentsMap[siteId] = Date.now();
+    try {
+      localStorage.setItem(RECENTS_KEY, JSON.stringify(recentsMap));
+    } catch {}
+    renderCategories();
+  }
+
   function loadSortMode() {
     try {
       const saved = localStorage.getItem(SORT_KEY);
-      if (['default', 'az', 'za', 'category'].includes(saved)) return saved;
+      if (['default', 'recent', 'az', 'za', 'category'].includes(saved)) return saved;
     } catch {}
     return 'default';
   }
 
   function setSortMode(mode) {
-    sortMode = ['default', 'az', 'za', 'category'].includes(mode) ? mode : 'default';
+    sortMode = ['default', 'recent', 'az', 'za', 'category'].includes(mode) ? mode : 'default';
     if (sortSelect) sortSelect.value = sortMode;
     try {
       localStorage.setItem(SORT_KEY, sortMode);
@@ -257,26 +297,40 @@
   }
 
   // Rendering
-  function updateStats(categoryCount) {
+  function updateStats(counts) {
     const total = sites.length;
     const liveCount = sites.filter((s) => (s.status || 'Live').toLowerCase() === 'live').length;
     siteCounterEl.textContent = `${total} ${total === 1 ? 'Website' : 'Websites'}`;
     if (statTotalEl) statTotalEl.textContent = String(total);
     if (statLiveEl) statLiveEl.textContent = String(liveCount);
-    if (statCategoriesEl) statCategoriesEl.textContent = String(categoryCount);
+    if (statCategoriesEl) statCategoriesEl.textContent = String(counts.size);
+
+    if (statCategoryBarEl && total > 0) {
+      const entries = Array.from(counts.entries());
+      statCategoryBarEl.innerHTML = entries
+        .map(([cat, count], idx) => {
+          const pct = ((count / total) * 100).toFixed(1);
+          const color = CAT_COLORS[idx % CAT_COLORS.length];
+          return `<span class="stat-bar-seg" style="width:${pct}%;background:${color};" title="${escapeHtml(cat)}: ${count}"></span>`;
+        })
+        .join('');
+    }
   }
 
   function renderCategories() {
     const counts = new Map();
     let pinnedCount = 0;
+    let recentCount = 0;
     sites.forEach((site) => {
       const cat = (site.category || 'Uncategorized').trim();
       counts.set(cat, (counts.get(cat) || 0) + 1);
       if (pinnedIds.has(site.id)) pinnedCount++;
+      if (recentsMap[site.id]) recentCount++;
     });
 
     const categories = ['All'];
     if (pinnedCount > 0) categories.push('Pinned');
+    if (recentCount > 0) categories.push('Recent');
     categories.push(...Array.from(counts.keys()));
 
     if (!categories.includes(activeCategory)) {
@@ -285,14 +339,21 @@
 
     categoryFiltersEl.innerHTML = categories
       .map((cat) => {
-        const count = cat === 'All' ? sites.length : cat === 'Pinned' ? pinnedCount : (counts.get(cat) || 0);
-        const label = cat === 'Pinned' ? '★ Pinned' : cat;
+        const count =
+          cat === 'All'
+            ? sites.length
+            : cat === 'Pinned'
+              ? pinnedCount
+              : cat === 'Recent'
+                ? recentCount
+                : (counts.get(cat) || 0);
+        const label = cat === 'Pinned' ? '★ Pinned' : cat === 'Recent' ? '🕒 Recent' : cat;
         const isActive = cat === activeCategory;
         return `<button class="filter-pill ${isActive ? 'active' : ''}" data-category="${escapeHtml(cat)}" type="button" role="tab" aria-selected="${isActive}"><span>${escapeHtml(label)}</span><span class="filter-count">${count}</span></button>`;
       })
       .join('');
 
-    updateStats(counts.size);
+    updateStats(counts);
   }
 
   function getFilteredSites() {
@@ -301,6 +362,8 @@
       const cat = (site.category || 'Uncategorized').trim();
       if (activeCategory === 'Pinned') {
         if (!pinnedIds.has(site.id)) return false;
+      } else if (activeCategory === 'Recent') {
+        if (!recentsMap[site.id]) return false;
       } else if (activeCategory !== 'All' && cat !== activeCategory) {
         return false;
       }
@@ -321,7 +384,9 @@
     });
 
     const sorted = [...filtered];
-    if (sortMode === 'az') {
+    if (activeCategory === 'Recent' || sortMode === 'recent') {
+      sorted.sort((a, b) => (recentsMap[b.id] || 0) - (recentsMap[a.id] || 0));
+    } else if (sortMode === 'az') {
       sorted.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
     } else if (sortMode === 'za') {
       sorted.sort((a, b) => (b.title || '').localeCompare(a.title || ''));
@@ -361,6 +426,10 @@
     const filtered = getFilteredSites();
     sitesGridEl.classList.toggle('view-list', viewMode === 'list');
 
+    if (resultsAnnouncementEl) {
+      resultsAnnouncementEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'website' : 'websites'}.`;
+    }
+
     if (filtered.length === 0) {
       sitesGridEl.innerHTML = '';
       emptyStateEl.classList.remove('hidden');
@@ -369,7 +438,7 @@
 
     emptyStateEl.classList.add('hidden');
     sitesGridEl.innerHTML = filtered
-      .map((site) => {
+      .map((site, idx) => {
         const url = safeUrl(site.url);
         const repoUrl = site.repo ? safeUrl(site.repo) : '';
         const domain = getDomain(url);
@@ -378,6 +447,8 @@
         const dotClass = getStatusDotClass(status);
         const tagsHtml = renderTagsMarkup(site.id, site.tags);
         const isPinned = pinnedIds.has(site.id);
+        const researchUrl = buildLuminaUrl(`Deep analysis and best practices for ${site.title} (${site.category || 'Web App'})`);
+        const staggerDelay = Math.min(idx * 22, 240);
 
         const repoBtn = repoUrl && repoUrl !== '#'
           ? `<a class="btn-card-icon" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" title="View GitHub repository" aria-label="View GitHub repository for ${escapeHtml(site.title)}">
@@ -386,7 +457,7 @@
           : '';
 
         return `
-          <article class="site-card ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(site.id)}">
+          <article class="site-card ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(site.id)}" style="animation-delay:${staggerDelay}ms">
             <div class="card-main">
               <div class="card-head">
                 <div class="card-identity">
@@ -420,6 +491,9 @@
               </div>
               <div class="card-actions-right">
                 <div class="card-utility-actions">
+                  <a class="btn-card-icon" href="${escapeHtml(researchUrl)}" target="_blank" rel="noopener noreferrer" title="Research topic in Lumina AI" aria-label="Research ${escapeHtml(site.title)} in Lumina AI">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+                  </a>
                   ${repoBtn}
                   <button class="btn-card-icon" type="button" data-action="copy" data-url="${escapeHtml(url)}" title="Copy link" aria-label="Copy link for ${escapeHtml(site.title)}">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
@@ -431,7 +505,7 @@
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                   </button>
                 </div>
-                <a class="btn-open" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(site.title)}">
+                <a class="btn-open" href="${escapeHtml(url)}" data-action="visit" data-id="${escapeHtml(site.id)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(site.title)}">
                   <span>Open</span>
                   <span aria-hidden="true">↗</span>
                 </a>
@@ -452,6 +526,105 @@
   function focusSearch() {
     searchInput.focus();
     searchInput.select();
+  }
+
+  // Command Palette (Ctrl+K)
+  function buildCmdItems(rawQuery) {
+    const q = (rawQuery || '').trim();
+    const ql = q.toLowerCase();
+    const list = [];
+
+    if (q) {
+      list.push({
+        group: 'AI Research',
+        icon: '✨',
+        title: `Research "${q}" in Lumina AI`,
+        meta: 'Deep Web',
+        run: () => window.open(buildLuminaUrl(q), '_blank', 'noopener,noreferrer'),
+      });
+    }
+
+    sites.forEach((s) => {
+      const hay = `${s.title} ${s.category} ${s.url} ${(s.tags || []).join(' ')}`.toLowerCase();
+      if (!ql || hay.includes(ql)) {
+        list.push({
+          group: 'Websites',
+          icon: s.icon || '🌐',
+          title: s.title,
+          meta: getDomain(s.url),
+          run: () => {
+            recordVisit(s.id);
+            window.open(safeUrl(s.url), '_blank', 'noopener,noreferrer');
+          },
+        });
+      }
+    });
+
+    const actions = [
+      { group: 'Actions', icon: '➕', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
+      { group: 'Actions', icon: '🌓', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
+      { group: 'Actions', icon: '⊞', title: viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View', meta: 'Layout', run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid') },
+      { group: 'Actions', icon: '🎲', title: 'Launch Random Website', meta: 'Surprise', run: () => {
+        if (!sites.length) return;
+        const pick = sites[Math.floor(Math.random() * sites.length)];
+        recordVisit(pick.id);
+        window.open(safeUrl(pick.url), '_blank', 'noopener,noreferrer');
+      }},
+      { group: 'Actions', icon: '⬇️', title: 'Export sites.js', meta: 'Backup', run: () => exportSitesJs() },
+    ];
+
+    actions.forEach((a) => {
+      if (!ql || `${a.title} ${a.meta}`.toLowerCase().includes(ql)) {
+        list.push(a);
+      }
+    });
+
+    return list;
+  }
+
+  function renderCmdPalette() {
+    if (!cmdList || !cmdInput) return;
+    cmdItems = buildCmdItems(cmdInput.value);
+    if (cmdActiveIdx >= cmdItems.length) cmdActiveIdx = 0;
+
+    if (!cmdItems.length) {
+      cmdList.innerHTML = `<div class="cmd-group-label" style="text-align:center;padding:24px;">No matching sites or actions.</div>`;
+      return;
+    }
+
+    let lastGroup = '';
+    cmdList.innerHTML = cmdItems
+      .map((item, i) => {
+        const hdr = item.group !== lastGroup ? `<div class="cmd-group-label">${escapeHtml(item.group)}</div>` : '';
+        lastGroup = item.group;
+        return `${hdr}<button type="button" class="cmd-item ${i === cmdActiveIdx ? 'is-active' : ''}" data-cmd-idx="${i}" role="option" aria-selected="${i === cmdActiveIdx}"><span class="cmd-item-main"><span class="cmd-item-icon" aria-hidden="true">${escapeHtml(item.icon)}</span><span class="cmd-item-title">${escapeHtml(item.title)}</span></span><span class="cmd-item-meta">${escapeHtml(item.meta)}</span></button>`;
+      })
+      .join('');
+
+    const activeEl = cmdList.querySelector('.cmd-item.is-active');
+    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openCmdPalette() {
+    if (!cmdModal) {
+      focusSearch();
+      return;
+    }
+    lastFocusedEl = document.activeElement;
+    cmdActiveIdx = 0;
+    cmdInput.value = '';
+    cmdModal.classList.remove('hidden');
+    renderCmdPalette();
+    cmdInput.focus();
+  }
+
+  function closeCmdPalette() {
+    if (!cmdModal) return;
+    cmdModal.classList.add('hidden');
+    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
   }
 
   // Modal Logic
@@ -611,7 +784,24 @@
   }
 
   if (headerSearchBtn) {
-    headerSearchBtn.addEventListener('click', focusSearch);
+    headerSearchBtn.addEventListener('click', openCmdPalette);
+  }
+
+  if (cmdModal) {
+    cmdModal.addEventListener('click', (e) => {
+      if (e.target === cmdModal) closeCmdPalette();
+    });
+    cmdInput.addEventListener('input', () => {
+      cmdActiveIdx = 0;
+      renderCmdPalette();
+    });
+    cmdList.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cmd-idx]');
+      if (!btn) return;
+      const item = cmdItems[Number(btn.getAttribute('data-cmd-idx'))];
+      closeCmdPalette();
+      if (item) item.run();
+    });
   }
 
   if (clearSearchBtn) {
@@ -661,11 +851,24 @@
     renderAll();
   });
 
+  // Cursor spotlight tracking on cards
+  sitesGridEl.addEventListener('pointermove', (e) => {
+    const card = e.target.closest('.site-card');
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+
   sitesGridEl.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
 
     const action = btn.getAttribute('data-action');
+    if (action === 'visit') {
+      recordVisit(btn.getAttribute('data-id'));
+      return;
+    }
     if (action === 'pin') {
       const id = btn.getAttribute('data-id');
       if (pinnedIds.has(id)) {
@@ -727,11 +930,33 @@
 
   document.addEventListener('keydown', (e) => {
     const isModalOpen = !siteModal.classList.contains('hidden');
+    const isCmdOpen = cmdModal && !cmdModal.classList.contains('hidden');
 
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       if (!isModalOpen) {
         e.preventDefault();
-        focusSearch();
+        if (isCmdOpen) closeCmdPalette();
+        else openCmdPalette();
+      }
+      return;
+    }
+
+    if (isCmdOpen) {
+      if (e.key === 'Escape') {
+        closeCmdPalette();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        cmdActiveIdx = (cmdActiveIdx + 1) % Math.max(1, cmdItems.length);
+        renderCmdPalette();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        cmdActiveIdx = (cmdActiveIdx - 1 + Math.max(1, cmdItems.length)) % Math.max(1, cmdItems.length);
+        renderCmdPalette();
+      } else if (e.key === 'Enter' && cmdItems[cmdActiveIdx]) {
+        e.preventDefault();
+        const item = cmdItems[cmdActiveIdx];
+        closeCmdPalette();
+        item.run();
       }
       return;
     }
