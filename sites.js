@@ -7,10 +7,10 @@
  */
 
 window.PROFILE_CONFIG = {
-  name: "Kaptan Krrish — Website Profiles",
+  name: "A growing collection of useful products.",
   initials: "KK",
-  role: "Builder • AI & Web Creator",
-  bio: "Every live website, creator suite, AI tool, and web app I build — collected in one fast, clean launchpad.",
+  role: "Independent builder | AI and web creator",
+  bio: "A growing collection of useful tools, thoughtful experiments, and digital experiences. Pick a product and get straight to work.",
   owner: "Kaptan Krrish"
 };
 
@@ -209,5 +209,16 @@ window.MY_WEBSITES = [
     icon: "📓",
     description: "Real hardcover 2-page spread notebook with stitched/spiral binding, red-margin lined paper, File Manager folders & drag-drop, multi-tab opener, vector drawing, smart table paste & Cloudflare D1 sync.",
     tags: ["Notebooks", "Folders", "Multi-Tab", "Cloudflare D1"]
+  },
+  {
+    id: "questions-hub",
+    title: "Clarity Hub — Problems, Questions & Solutions",
+    url: "https://krrish-clarity-hub.vercel.app",
+    repo: "https://github.com/krrish-1-0/questions-hub.git",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🧭",
+    description: "A personal hub for organizing problems, open questions, and actionable solutions, with cloud sync and local recovery.",
+    tags: ["Knowledge Hub", "Problem Solving", "Cloud Sync"]
   }
 ];

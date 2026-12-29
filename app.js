@@ -427,7 +427,7 @@
     sitesGridEl.classList.toggle('view-list', viewMode === 'list');
 
     if (resultsAnnouncementEl) {
-      resultsAnnouncementEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'website' : 'websites'}.`;
+      resultsAnnouncementEl.textContent = 'Showing ' + filtered.length + ' ' + (filtered.length === 1 ? 'website' : 'websites') + '.';
     }
 
     if (filtered.length === 0) {
@@ -437,86 +437,55 @@
     }
 
     emptyStateEl.classList.add('hidden');
-    sitesGridEl.innerHTML = filtered
-      .map((site, idx) => {
-        const url = safeUrl(site.url);
-        const repoUrl = site.repo ? safeUrl(site.repo) : '';
-        const domain = getDomain(url);
-        const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
-        const status = site.status || 'Live';
-        const dotClass = getStatusDotClass(status);
-        const tagsHtml = renderTagsMarkup(site.id, site.tags);
-        const isPinned = pinnedIds.has(site.id);
-        const researchUrl = buildLuminaUrl(`Deep analysis and best practices for ${site.title} (${site.category || 'Web App'})`);
-        const staggerDelay = Math.min(idx * 22, 240);
+    sitesGridEl.innerHTML = filtered.map((site, idx) => {
+      const url = safeUrl(site.url);
+      const repoUrl = site.repo ? safeUrl(site.repo) : '';
+      const domain = getDomain(url);
+      const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
+      const status = site.status || 'Live';
+      const dotClass = getStatusDotClass(status);
+      const tagsHtml = renderTagsMarkup(site.id, site.tags);
+      const isPinned = pinnedIds.has(site.id);
+      const researchUrl = buildLuminaUrl('Deep analysis and best practices for ' + site.title + ' (' + (site.category || 'Web App') + ')');
+      const staggerDelay = Math.min(idx * 24, 240);
+      const accent = CAT_COLORS[idx % CAT_COLORS.length];
 
-        const repoBtn = repoUrl && repoUrl !== '#'
-          ? `<a class="btn-card-icon" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" title="View GitHub repository" aria-label="View GitHub repository for ${escapeHtml(site.title)}">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
-            </a>`
-          : '';
+      const repoBtn = repoUrl && repoUrl !== '#'
+        ? '<a class="btn-card-icon" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer" title="View GitHub repository" aria-label="View GitHub repository for ' + escapeHtml(site.title) + '">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>'
+        : '';
 
-        return `
-          <article class="site-card ${isPinned ? 'is-pinned' : ''}" data-id="${escapeHtml(site.id)}" style="animation-delay:${staggerDelay}ms">
-            <div class="card-main">
-              <div class="card-head">
-                <div class="card-identity">
-                  <div class="site-icon-box" aria-hidden="true">${icon}</div>
-                  <div class="card-titles">
-                    <h2 class="site-title" title="${escapeHtml(site.title)}">${escapeHtml(site.title)}</h2>
-                    <div class="site-subline">
-                      <span class="site-category">${escapeHtml(site.category || 'General')}</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="card-head-right">
-                  <button class="btn-pin ${isPinned ? 'active' : ''}" type="button" data-action="pin" data-id="${escapeHtml(site.id)}" title="${isPinned ? 'Unpin website' : 'Pin website'}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(site.title)}" aria-pressed="${isPinned}">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                  </button>
-                  <span class="card-status" title="Status: ${escapeHtml(status)}">
-                    <span class="status-dot ${dotClass}" aria-hidden="true"></span>
-                    <span class="status-label">${escapeHtml(status)}</span>
-                  </span>
-                </div>
-              </div>
-
-              <p class="site-desc" title="${escapeHtml(site.description || '')}">${escapeHtml(site.description || 'No description added yet.')}</p>
-
-              ${tagsHtml}
-            </div>
-
-            <div class="card-foot">
-              <div class="card-actions-left">
-                <span class="site-domain" title="${escapeHtml(url)}">${escapeHtml(domain)}</span>
-              </div>
-              <div class="card-actions-right">
-                <div class="card-utility-actions">
-                  <a class="btn-card-icon" href="${escapeHtml(researchUrl)}" target="_blank" rel="noopener noreferrer" title="Research topic in Lumina AI" aria-label="Research ${escapeHtml(site.title)} in Lumina AI">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-                  </a>
-                  ${repoBtn}
-                  <button class="btn-card-icon" type="button" data-action="copy" data-url="${escapeHtml(url)}" title="Copy link" aria-label="Copy link for ${escapeHtml(site.title)}">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                  </button>
-                  <button class="btn-card-icon" type="button" data-action="edit" data-id="${escapeHtml(site.id)}" title="Edit website" aria-label="Edit ${escapeHtml(site.title)}">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  </button>
-                  <button class="btn-card-icon danger" type="button" data-action="delete" data-id="${escapeHtml(site.id)}" title="Delete website" aria-label="Delete ${escapeHtml(site.title)}">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                  </button>
-                </div>
-                <a class="btn-open" href="${escapeHtml(url)}" data-action="visit" data-id="${escapeHtml(site.id)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(site.title)}">
-                  <span>Open</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join('');
+      return [
+        '<article class="site-card ' + (isPinned ? 'is-pinned' : '') + '" data-id="' + escapeHtml(site.id) + '" style="--card-accent:' + accent + ';animation-delay:' + staggerDelay + 'ms">',
+          '<div class="site-card-topline">',
+            '<span class="site-category"><span class="category-marker" aria-hidden="true"></span>' + escapeHtml(site.category || 'General') + '</span>',
+            '<div class="site-card-meta">',
+              '<span class="card-status" title="Status: ' + escapeHtml(status) + '"><span class="status-dot ' + dotClass + '" aria-hidden="true"></span><span class="status-label">' + escapeHtml(status) + '</span></span>',
+              '<button class="btn-pin ' + (isPinned ? 'active' : '') + '" type="button" data-action="pin" data-id="' + escapeHtml(site.id) + '" title="' + (isPinned ? 'Unpin website' : 'Pin website') + '" aria-label="' + (isPinned ? 'Unpin' : 'Pin') + ' ' + escapeHtml(site.title) + '" aria-pressed="' + isPinned + '">',
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isPinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+              '</button>',
+            '</div>',
+          '</div>',
+          '<div class="site-card-heading">',
+            '<div class="site-icon-box" aria-hidden="true">' + icon + '</div>',
+            '<div class="card-titles"><h3 class="site-title" title="' + escapeHtml(site.title) + '">' + escapeHtml(site.title) + '</h3><span class="site-domain" title="' + escapeHtml(url) + '">' + escapeHtml(domain) + '</span></div>',
+          '</div>',
+          '<p class="site-desc" title="' + escapeHtml(site.description || '') + '">' + escapeHtml(site.description || 'No description added yet.') + '</p>',
+          tagsHtml,
+          '<div class="card-foot">',
+            '<div class="card-utility-actions">',
+              '<a class="btn-card-icon" href="' + escapeHtml(researchUrl) + '" target="_blank" rel="noopener noreferrer" title="Research this product in Lumina" aria-label="Research ' + escapeHtml(site.title) + ' in Lumina"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></a>',
+              repoBtn,
+              '<button class="btn-card-icon" type="button" data-action="copy" data-url="' + escapeHtml(url) + '" title="Copy website link" aria-label="Copy link for ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>',
+              '<button class="btn-card-icon" type="button" data-action="edit" data-id="' + escapeHtml(site.id) + '" title="Edit website" aria-label="Edit ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>',
+              '<button class="btn-card-icon danger" type="button" data-action="delete" data-id="' + escapeHtml(site.id) + '" title="Delete website" aria-label="Delete ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>',
+            '</div>',
+            '<a class="btn-open" href="' + escapeHtml(url) + '" data-action="visit" data-id="' + escapeHtml(site.id) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(site.title) + '"><span>Open product</span><span aria-hidden="true">↗</span></a>',
+          '</div>',
+        '</article>'
+      ].join('');
+    }).join('');
   }
-
   function renderAll() {
     renderCategories();
     renderSites();

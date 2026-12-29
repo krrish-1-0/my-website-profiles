@@ -3,26 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b0c10" />
+  <meta name="theme-color" content="#0d1117" />
+  <meta name="color-scheme" content="dark light" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Kaptan Krrish — Website Profiles &amp; Research Launchpad</title>
-  <meta name="description" content="A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish." />
+  <title>Kaptan Krrish — Digital Studio</title>
+  <meta name="description" content="A curated collection of digital products, creative tools, research projects, and experiments by Kaptan Krrish." />
   <link rel="canonical" href="https://my-website-profiles.vercel.app/" />
   <link rel="manifest" href="manifest.json" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Kaptan Krrish — Website Profiles & Research Launchpad" />
-  <meta property="og:description" content="Every live website, creator suite, AI research engine, and web app built by Kaptan Krrish — collected in one fast, clean launchpad." />
+  <meta property="og:title" content="Kaptan Krrish — Digital Studio" />
+  <meta property="og:description" content="Explore a growing collection of useful digital products, creative tools, and experiments." />
   <meta property="og:url" content="https://my-website-profiles.vercel.app/" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kaptan Krrish — Website Profiles" />
-  <meta name="twitter:description" content="A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish." />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%234f8cff' stroke-opacity='.45' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23eef0f4'%3EKK%3C/text%3E%3C/svg%3E" />
+  <meta name="twitter:title" content="Kaptan Krrish — Digital Studio" />
+  <meta name="twitter:description" content="A curated collection of digital products and creative tools." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='17' fill='%23131c2b'/%3E%3Cpath d='M17 16v32h7V34l13 14h10L31 32l15-16H36L24 29V16z' fill='%23e9f0ff'/%3E%3Ccircle cx='49' cy='16' r='5' fill='%2383a9ff'/%3E%3C/svg%3E" />
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "ProfilePage",
-      "name": "Kaptan Krrish — Website Profiles",
+      "name": "Kaptan Krrish — Digital Studio",
       "url": "https://my-website-profiles.vercel.app/",
       "mainEntity": {
         "@type": "Person",
@@ -39,37 +40,36 @@
         if (t === 'light' || t === 'dark') {
           document.documentElement.setAttribute('data-theme', t);
           var m = document.querySelector('meta[name="theme-color"]');
-          if (m) m.setAttribute('content', t === 'light' ? '#f6f7f9' : '#0b0c10');
+          if (m) m.setAttribute('content', t === 'light' ? '#f5f7fb' : '#0d1117');
         }
       } catch (e) {}
     })();
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Skip to directory</a>
 
-  <!-- Sticky Frosted Header -->
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand" aria-label="Kaptan Krrish Website Profiles Home">
-        <span class="brand-mark" aria-hidden="true">KK</span>
+      <a href="#" class="brand" aria-label="Kaptan Krrish Digital Studio home">
+        <span class="brand-mark" aria-hidden="true">K</span>
         <span class="brand-text">Kaptan Krrish</span>
         <span class="brand-divider" aria-hidden="true">/</span>
-        <span class="brand-sub">Directory</span>
+        <span class="brand-sub">Digital Studio</span>
       </a>
 
       <div class="topbar-actions">
         <button id="headerSearchBtn" class="search-trigger" type="button" aria-label="Open Command Palette (Ctrl+K)">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="search-trigger-text">Command Palette...</span>
-          <span class="search-trigger-kbds" aria-hidden="true">
-            <kbd>Ctrl</kbd><kbd>K</kbd>
-          </span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="search-trigger-text">Quick find</span>
+          <span class="search-trigger-kbds" aria-hidden="true"><kbd>Ctrl</kbd><kbd>K</kbd></span>
         </button>
+
+        <div class="header-divider" aria-hidden="true"></div>
 
         <button id="importBtn" class="btn btn-ghost btn-sm" type="button" title="Import sites from JSON or sites.js">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -83,307 +83,165 @@
         </button>
 
         <button id="themeToggle" class="btn btn-icon btn-sm" type="button" aria-label="Toggle color theme" title="Toggle light / dark mode">
-          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
-          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="4"/><line x1="12" y1="20" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="4" y2="12"/><line x1="20" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"/></svg>
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
 
         <button id="addSiteBtn" class="btn btn-primary btn-sm" type="button">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span class="btn-label-always">Add Website</span>
+          <span class="btn-label-always">Add website</span>
         </button>
       </div>
     </div>
   </header>
 
   <main id="mainContent" class="container main-content">
-    <!-- Compact Hero Bento Strip -->
-    <section class="hero-bento" aria-label="Profile overview and quick launch">
+    <section class="hero-bento" aria-label="Studio overview">
       <div class="bento-card hero-identity-card">
         <div class="hero-top">
           <div class="hero-avatar" id="profileAvatar" aria-hidden="true">KK</div>
           <div class="hero-heading-group">
             <div class="hero-meta-row">
-              <span class="role-badge">
-                <span class="status-dot dot-live" aria-hidden="true"></span>
-                <span id="profileRole">Builder • AI &amp; Web Creator</span>
-              </span>
-              <span class="site-counter" id="siteCounter">0 Websites</span>
+              <span class="role-badge"><span class="status-dot dot-live" aria-hidden="true"></span><span id="profileRole">Independent builder · AI &amp; web</span></span>
+              <span class="site-counter" id="siteCounter">0 websites</span>
             </div>
-            <h1 class="hero-title" id="profileName">Kaptan Krrish — Website Profiles</h1>
+            <h1 class="hero-title" id="profileName">A collection of digital products.</h1>
           </div>
         </div>
+        <p class="hero-bio" id="profileBio">A growing collection of useful tools, thoughtful experiments, and digital experiences. Pick a product and get straight to work.</p>
 
-        <p class="hero-bio" id="profileBio">
-          Every live website, creator suite, AI tool, and web app I build — collected in one fast, clean launchpad.
-        </p>
-
-        <div class="quick-launch-row" aria-label="Featured live apps">
-          <span class="quick-label">Quick Launch</span>
+        <div class="quick-launch-row" aria-label="Featured products">
+          <span class="quick-label">Featured</span>
           <div class="quick-launch-strip">
-            <a class="quick-chip quick-chip-accent" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
-              <span>Lumina Research</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-              <span>Kaptan OS</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://book-mode-reader.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-              <span>BookMode</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://folio-notebook-studio.vercel.app" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-              <span>Folio Studio</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://naam-jap-counter-nine.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-              <span>Naam Jap</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://voxrep.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
-              <span>VOXREP</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://blackboard-studio-two.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 15l3-3 2 2 3-4"/></svg>
-              <span>ObsidianBoard</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://dayflow-habit-tracker.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-              <span>DayFlow</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://flexsheet-docs-react.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-              <span>FlexSheet Docs</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a class="quick-chip" href="https://omnivault-react.vercel.app/" target="_blank" rel="noopener noreferrer">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-              <span>OmniVault</span>
-              <span class="chip-arrow" aria-hidden="true">↗</span>
-            </a>
+            <a class="quick-chip quick-chip-accent" href="https://kaptan-workspace-os.vercel.app/" target="_blank" rel="noopener noreferrer"><span class="quick-chip-mark">01</span><span>Kaptan Workspace OS</span><span class="chip-arrow" aria-hidden="true">↗</span></a>
+            <a class="quick-chip" href="https://omnivault-react.vercel.app/" target="_blank" rel="noopener noreferrer"><span class="quick-chip-mark">02</span><span>OmniVault</span><span class="chip-arrow" aria-hidden="true">↗</span></a>
+            <a class="quick-chip" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer"><span class="quick-chip-mark">03</span><span>Lumina Research</span><span class="chip-arrow" aria-hidden="true">↗</span></a>
+            <a class="quick-chip" href="https://omniplay-chessmind-arena-pro.vercel.app/" target="_blank" rel="noopener noreferrer"><span class="quick-chip-mark">04</span><span>OmniPlay</span><span class="chip-arrow" aria-hidden="true">↗</span></a>
           </div>
         </div>
       </div>
 
       <aside class="bento-card hero-stats-card" aria-label="Directory summary">
-        <div class="stat-item">
-          <span class="stat-label">Total Sites</span>
-          <span class="stat-value" id="statTotal">0</span>
-        </div>
+        <div class="stats-heading"><span class="section-overline">THE COLLECTION</span><span class="stats-live-indicator"><span class="status-dot dot-live" aria-hidden="true"></span> Updated library</span></div>
+        <div class="stat-item"><span class="stat-label">All products</span><span class="stat-value" id="statTotal">0</span></div>
         <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-label">Live</span>
-          <span class="stat-value stat-value-live">
-            <span class="status-dot dot-live" aria-hidden="true"></span>
-            <span id="statLive">0</span>
-          </span>
-        </div>
+        <div class="stat-item"><span class="stat-label">Live projects</span><span class="stat-value stat-value-live"><span id="statLive">0</span><span class="stat-live-word">live</span></span></div>
         <div class="stat-divider" aria-hidden="true"></div>
-        <div class="stat-item">
-          <span class="stat-label">Categories</span>
-          <span class="stat-value" id="statCategories">0</span>
-        </div>
-        <div class="stat-bar-wrap" aria-hidden="true">
-          <div class="stat-bar" id="statCategoryBar"></div>
-        </div>
+        <div class="stat-item"><span class="stat-label">Disciplines</span><span class="stat-value" id="statCategories">0</span></div>
+        <div class="stat-bar-wrap" aria-hidden="true"><div class="stat-bar" id="statCategoryBar"></div></div>
+        <p class="stats-note">Independent projects, built to be useful.</p>
       </aside>
     </section>
 
-    <!-- Controls: Instant Search, Sort, View Toggle & Category Tabs -->
-    <section class="controls" aria-label="Filter and search websites">
-      <div class="controls-top">
-        <div class="search-box">
-          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input
-            type="search"
-            id="searchInput"
-            placeholder="Filter by name, domain, description, or tag..."
-            autocomplete="off"
-            aria-label="Search websites"
-          />
-          <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search" title="Clear search">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-          <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
-        </div>
-
-        <label class="sort-control" aria-label="Sort websites">
-          <select id="sortSelect" class="sort-select" title="Sort websites">
-            <option value="default">Pinned First</option>
-            <option value="recent">Recently Opened</option>
-            <option value="az">Name A–Z</option>
-            <option value="za">Name Z–A</option>
-            <option value="category">Category</option>
-          </select>
-        </label>
-
-        <div class="density-toggle" role="group" aria-label="Layout view">
-          <button id="viewGridBtn" class="density-btn active" type="button" data-view="grid" aria-pressed="true" title="Grid view">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-            <span class="sr-only">Grid view</span>
-          </button>
-          <button id="viewListBtn" class="density-btn" type="button" data-view="list" aria-pressed="false" title="List view">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
-            <span class="sr-only">List view</span>
-          </button>
-        </div>
+    <section class="directory-section" aria-label="Website directory">
+      <div class="directory-heading">
+        <div><span class="section-overline">BROWSE THE WORK</span><h2>Explore the collection<span class="heading-period">.</span></h2><p>Search by product, category, or what you need to do.</p></div>
+        <span class="directory-index">01 <span>/</span> DIRECTORY</span>
       </div>
 
-      <div class="filter-bar" id="categoryFilters" role="tablist" aria-label="Website categories">
-        <!-- Populated dynamically by app.js -->
-      </div>
-      <div id="resultsAnnouncement" class="sr-only" aria-live="polite"></div>
-    </section>
+      <section class="controls" aria-label="Filter and search websites">
+        <div class="controls-top">
+          <div class="search-box">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="searchInput" placeholder="Find a product, tool, topic, or tag..." autocomplete="off" aria-label="Search websites" />
+            <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search" title="Clear search">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+          </div>
 
-    <!-- Websites Bento Directory -->
-    <section class="grid-section" aria-label="Website directory">
-      <div class="sites-grid" id="sitesGrid">
-        <!-- Cards rendered dynamically by app.js -->
-      </div>
+          <label class="sort-control" aria-label="Sort websites">
+            <span class="sort-label">Sort</span>
+            <select id="sortSelect" class="sort-select" title="Sort websites">
+              <option value="default">Pinned first</option>
+              <option value="recent">Recently opened</option>
+              <option value="az">Name A–Z</option>
+              <option value="za">Name Z–A</option>
+              <option value="category">Category</option>
+            </select>
+          </label>
 
-      <!-- Empty State -->
-      <div class="empty-state hidden" id="emptyState">
-        <div class="empty-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <div class="density-toggle" role="group" aria-label="Layout view">
+            <button id="viewGridBtn" class="density-btn active" type="button" data-view="grid" aria-pressed="true" title="Grid view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>
+              <span class="sr-only">Grid view</span>
+            </button>
+            <button id="viewListBtn" class="density-btn" type="button" data-view="list" aria-pressed="false" title="List view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>
+              <span class="sr-only">List view</span>
+            </button>
+          </div>
         </div>
-        <h2>No matching websites found</h2>
-        <p>Try clearing your search or category filter, or launch a live web search in Lumina Research.</p>
-        <div class="empty-actions">
-          <button id="emptyClearBtn" class="btn btn-ghost btn-sm" type="button">Clear Filters</button>
-          <a id="emptyResearchBtn" class="btn btn-ghost btn-sm" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer">Research in Lumina ↗</a>
-          <button id="emptyAddBtn" class="btn btn-primary btn-sm" type="button">Add Website</button>
+
+        <div class="filter-row"><span class="filter-row-label">FILTER BY</span><div class="filter-bar" id="categoryFilters" role="tablist" aria-label="Website categories"></div></div>
+        <div id="resultsAnnouncement" class="sr-only" aria-live="polite"></div>
+      </section>
+
+      <section class="grid-section" aria-label="Website directory results">
+        <div class="sites-grid" id="sitesGrid"></div>
+        <div class="empty-state hidden" id="emptyState">
+          <div class="empty-icon" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <h2>No matching websites found</h2>
+          <p>Try a different search or clear the selected filters.</p>
+          <div class="empty-actions">
+            <button id="emptyClearBtn" class="btn btn-ghost btn-sm" type="button">Clear filters</button>
+            <a id="emptyResearchBtn" class="btn btn-ghost btn-sm" href="https://lumina-ai-search.vercel.app/" target="_blank" rel="noopener noreferrer">Research in Lumina ↗</a>
+            <button id="emptyAddBtn" class="btn btn-primary btn-sm" type="button">Add website</button>
+          </div>
         </div>
-      </div>
+      </section>
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
-      <p>
-        Curated by <strong id="footerOwner">Kaptan Krrish</strong>
-        <span class="footer-sep" aria-hidden="true">·</span>
-        Edit <code>sites.js</code> or use <strong>Add Website</strong> &amp; <strong>Export</strong>
-      </p>
-      <div class="footer-actions">
-        <span class="footer-hint"><kbd>Ctrl</kbd><kbd>K</kbd> palette <span class="footer-sep">·</span> <kbd>/</kbd> filter <span class="footer-sep">·</span> <kbd>Esc</kbd> clear</span>
-        <button id="resetDemoBtn" class="btn-link" type="button" title="Restore default entries from sites.js">Reset Local Edits</button>
-      </div>
+      <div class="footer-brand"><span class="footer-mark">K</span><p>Designed and built by <strong id="footerOwner">Kaptan Krrish</strong><span class="footer-sep">·</span><span>Digital Studio</span></p></div>
+      <div class="footer-actions"><span class="footer-hint"><kbd>Ctrl</kbd><kbd>K</kbd> quick find <span class="footer-sep">·</span> <kbd>/</kbd> search <span class="footer-sep">·</span> <kbd>Esc</kbd> clear</span><button id="resetDemoBtn" class="btn-link" type="button" title="Restore default entries from sites.js">Restore defaults</button></div>
     </div>
   </footer>
 
-  <!-- Spotlight Command Palette Modal (Ctrl+K) -->
   <div class="modal-backdrop hidden" id="cmdModal" role="dialog" aria-modal="true" aria-label="Command Palette">
     <div class="cmd-palette">
       <div class="cmd-input-row">
-        <svg class="cmd-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="cmdInput" placeholder="Jump to a website, run an action, or research anything in Lumina..." autocomplete="off" aria-label="Command Palette search" />
+        <svg class="cmd-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="cmdInput" placeholder="Jump to a product, run an action, or research a topic..." autocomplete="off" aria-label="Command Palette search" />
         <kbd>Esc</kbd>
       </div>
       <div class="cmd-list" id="cmdList" role="listbox"></div>
-      <div class="cmd-foot">
-        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
-        <span><kbd>↵</kbd> run</span>
-        <span><kbd>Esc</kbd> close</span>
-      </div>
+      <div class="cmd-foot"><span><kbd>↑</kbd><kbd>↓</kbd> navigate</span><span><kbd>↵</kbd> run</span><span><kbd>Esc</kbd> close</span></div>
     </div>
   </div>
 
-  <!-- Add / Edit Website Modal -->
   <div class="modal-backdrop hidden" id="siteModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-header">
-        <div>
-          <h2 id="modalTitle">Add Website</h2>
-          <p class="modal-subtitle">Saved locally in your browser. Export <code>sites.js</code> to commit changes.</p>
-        </div>
-        <button class="btn btn-icon btn-sm" id="closeModalBtn" type="button" aria-label="Close modal">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+        <div><span class="section-overline">STUDIO DIRECTORY</span><h2 id="modalTitle">Add website</h2><p class="modal-subtitle">Saved locally in this browser. Export the directory to keep a source backup.</p></div>
+        <button class="btn btn-icon btn-sm" id="closeModalBtn" type="button" aria-label="Close modal"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
 
       <form id="siteForm" class="modal-form">
         <input type="hidden" id="siteId" />
-
         <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="siteTitle">Website Name <span class="req" aria-hidden="true">*</span></label>
-            <input type="text" id="siteTitle" placeholder="e.g. OmniVault — Workspace" required />
-          </div>
-          <div class="form-group w-icon">
-            <label for="siteIcon">Icon / Emoji</label>
-            <input type="text" id="siteIcon" placeholder="🌐" maxlength="4" />
-          </div>
+          <div class="form-group flex-1"><label for="siteTitle">Website name <span class="req" aria-hidden="true">*</span></label><input type="text" id="siteTitle" placeholder="e.g. OmniVault — Workspace" required /></div>
+          <div class="form-group w-icon"><label for="siteIcon">Icon / emoji</label><input type="text" id="siteIcon" placeholder="🌐" maxlength="4" /></div>
         </div>
-
         <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="siteUrl">Website URL <span class="req" aria-hidden="true">*</span></label>
-            <input type="url" id="siteUrl" placeholder="https://example.com" required />
-          </div>
-          <div class="form-group flex-1">
-            <label for="siteRepo">GitHub Repo <span class="label-hint">(optional)</span></label>
-            <input type="url" id="siteRepo" placeholder="https://github.com/user/repo" />
-          </div>
+          <div class="form-group flex-1"><label for="siteUrl">Website URL <span class="req" aria-hidden="true">*</span></label><input type="url" id="siteUrl" placeholder="https://example.com" required /></div>
+          <div class="form-group flex-1"><label for="siteRepo">GitHub repository <span class="label-hint">(optional)</span></label><input type="url" id="siteRepo" placeholder="https://github.com/user/repo" /></div>
         </div>
-
         <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="siteCategory">Category</label>
-            <input type="text" id="siteCategory" list="categorySuggestions" placeholder="e.g. Productivity & Tools" />
-            <datalist id="categorySuggestions">
-              <option value="Productivity & Tools"></option>
-              <option value="Mindfulness & Spiritual"></option>
-              <option value="AI & Search"></option>
-              <option value="Fitness & Health"></option>
-              <option value="Games & Entertainment"></option>
-            </datalist>
-          </div>
-          <div class="form-group flex-1">
-            <label for="siteStatus">Status</label>
-            <select id="siteStatus">
-              <option value="Live">Live</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Beta">Beta</option>
-              <option value="Archived">Archived</option>
-            </select>
-          </div>
+          <div class="form-group flex-1"><label for="siteCategory">Category</label><input type="text" id="siteCategory" list="categorySuggestions" placeholder="e.g. Productivity & Tools" /><datalist id="categorySuggestions"><option value="Productivity & Tools"></option><option value="Mindfulness & Spiritual"></option><option value="AI & Search"></option><option value="Fitness & Health"></option><option value="Games & Entertainment"></option><option value="Education & Study"></option><option value="Networking & P2P"></option></datalist></div>
+          <div class="form-group flex-1"><label for="siteStatus">Status</label><select id="siteStatus"><option value="Live">Live</option><option value="In Progress">In Progress</option><option value="Beta">Beta</option><option value="Archived">Archived</option></select></div>
         </div>
-
-        <div class="form-group">
-          <label for="siteDesc">Short Description</label>
-          <textarea id="siteDesc" rows="2" placeholder="Concise summary of what this website does..."></textarea>
-        </div>
-
-        <div class="form-group">
-          <label for="siteTags">Tags <span class="label-hint">(comma-separated)</span></label>
-          <input type="text" id="siteTags" placeholder="e.g. Workspace, Cloud Sync, Export" />
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" class="btn btn-ghost btn-sm" id="cancelModalBtn">Cancel</button>
-          <button type="submit" class="btn btn-primary btn-sm" id="saveSiteBtn">Save Website</button>
-        </div>
+        <div class="form-group"><label for="siteDesc">Short description</label><textarea id="siteDesc" rows="3" placeholder="A concise explanation of what this website does..."></textarea></div>
+        <div class="form-group"><label for="siteTags">Tags <span class="label-hint">(comma-separated)</span></label><input type="text" id="siteTags" placeholder="e.g. Workspace, Cloud Sync, Export" /></div>
+        <div class="modal-actions"><button type="button" class="btn btn-ghost btn-sm" id="cancelModalBtn">Cancel</button><button type="submit" class="btn btn-primary btn-sm" id="saveSiteBtn">Save website</button></div>
       </form>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div class="toast" id="toast" role="status" aria-live="polite">
-    <span class="toast-dot" aria-hidden="true"></span>
-    <span id="toastMessage"></span>
-  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-dot" aria-hidden="true"></span><span id="toastMessage"></span></div>
 
-  <!-- Data & Logic -->
   <script src="sites.js"></script>
   <script src="app.js"></script>
 </body>

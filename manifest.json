@@ -1,16 +1,16 @@
 {
-  "name": "Kaptan Krrish — Website Profiles",
-  "short_name": "KK Profiles",
-  "description": "A curated directory and launchpad of websites, web apps, and AI research tools built by Kaptan Krrish.",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0b0c10",
-  "theme_color": "#0b0c10",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111318'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%234f8cff' stroke-opacity='.55' stroke-width='2'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='monospace' font-weight='700' font-size='24' fill='%23eef0f4'%3EKK%3C/text%3E%3C/svg%3E",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
-  ]
+    "name":  "Kaptan Krrish — Digital Studio",
+    "short_name":  "KK Studio",
+    "description":  "A curated collection of useful digital products, creative tools, and experiments.",
+    "start_url":  "/",
+    "display":  "standalone",
+    "background_color":  "#0d1117",
+    "theme_color":  "#0d1117",
+    "icons":  [
+                  {
+                      "src":  "data:image/svg+xml,%3Csvg xmlns=\u0027http://www.w3.org/2000/svg\u0027 viewBox=\u00270 0 64 64\u0027%3E%3Crect width=\u002764\u0027 height=\u002764\u0027 rx=\u002716\u0027 fill=\u0027%23111318\u0027/%3E%3Crect x=\u00272\u0027 y=\u00272\u0027 width=\u002760\u0027 height=\u002760\u0027 rx=\u002714\u0027 fill=\u0027none\u0027 stroke=\u0027%234f8cff\u0027 stroke-opacity=\u0027.55\u0027 stroke-width=\u00272\u0027/%3E%3Ctext x=\u002732\u0027 y=\u002740\u0027 text-anchor=\u0027middle\u0027 font-family=\u0027monospace\u0027 font-weight=\u0027700\u0027 font-size=\u002724\u0027 fill=\u0027%23eef0f4\u0027%3EKK%3C/text%3E%3C/svg%3E",
+                      "sizes":  "any",
+                      "type":  "image/svg+xml"
+                  }
+              ]
 }
