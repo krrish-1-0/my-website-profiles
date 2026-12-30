@@ -8,6 +8,7 @@
   const THEME_KEY = 'webhub_theme';
   const VIEW_KEY = 'webhub_view';
   const LUMINA_BASE = 'https://lumina-ai-search.vercel.app/';
+  const HEALTH_ENDPOINT = '/api/check-sites';
 
   const CAT_COLORS = ['#4f8cff', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
 
@@ -23,6 +24,9 @@
   const statLiveEl = document.getElementById('statLive');
   const statCategoriesEl = document.getElementById('statCategories');
   const statCategoryBarEl = document.getElementById('statCategoryBar');
+  const quickLaunchStripEl = document.getElementById('quickLaunchStrip');
+  const healthCheckBtn = document.getElementById('healthCheckBtn');
+  const healthSummaryEl = document.getElementById('healthSummary');
 
   const headerSearchBtn = document.getElementById('headerSearchBtn');
   const searchInput = document.getElementById('searchInput');
@@ -87,6 +91,8 @@
   let lastFocusedEl = null;
   let cmdActiveIdx = 0;
   let cmdItems = [];
+  const linkHealth = new Map();
+  let healthCheckBusy = false;
 
   // Helpers
   function escapeHtml(str) {
@@ -101,9 +107,35 @@
   function safeUrl(rawUrl) {
     const trimmed = String(rawUrl || '').trim();
     if (!trimmed) return '#';
-    if (/^(javascript|data|vbscript):/i.test(trimmed)) return '#';
-    if (/^(https?:\/\/|\/|\.\/|\.\.\/)/i.test(trimmed)) return trimmed;
-    return `https://${trimmed}`;
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : 'https://' + trimmed;
+    try {
+      const parsed = new URL(candidate);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return '#';
+      if (!parsed.hostname || parsed.username || parsed.password) return '#';
+      return parsed.href;
+    } catch {
+      return '#';
+    }
+  }
+
+  async function copyText(text) {
+    const value = String(text || '');
+    if (!value) throw new Error('Nothing to copy');
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(value);
+      return;
+    }
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.setAttribute('readonly', '');
+    field.style.position = 'fixed';
+    field.style.opacity = '0';
+    field.style.pointerEvents = 'none';
+    document.body.appendChild(field);
+    field.select();
+    const copied = document.execCommand('copy');
+    field.remove();
+    if (!copied) throw new Error('Clipboard permission unavailable');
   }
 
   function getDomain(url) {
@@ -219,6 +251,7 @@
       localStorage.setItem(RECENTS_KEY, JSON.stringify(recentsMap));
     } catch {}
     renderCategories();
+    renderQuickLaunch();
   }
 
   function loadSortMode() {
@@ -299,7 +332,7 @@
   // Rendering
   function updateStats(counts) {
     const total = sites.length;
-    const liveCount = sites.filter((s) => (s.status || 'Live').toLowerCase() === 'live').length;
+    const liveCount = sites.filter((s) => { const checked = linkHealth.get(s.id); return checked ? checked.ok : (s.status || 'Live').toLowerCase() === 'live'; }).length;
     siteCounterEl.textContent = `${total} ${total === 1 ? 'Website' : 'Websites'}`;
     if (statTotalEl) statTotalEl.textContent = String(total);
     if (statLiveEl) statLiveEl.textContent = String(liveCount);
@@ -442,8 +475,9 @@
       const repoUrl = site.repo ? safeUrl(site.repo) : '';
       const domain = getDomain(url);
       const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
-      const status = site.status || 'Live';
-      const dotClass = getStatusDotClass(status);
+      const checked = linkHealth.get(site.id);
+      const status = checked ? (checked.ok ? 'Verified' : 'Needs attention') : (site.status || 'Live');
+      const dotClass = checked ? (checked.ok ? 'dot-live' : 'dot-down') : getStatusDotClass(status);
       const tagsHtml = renderTagsMarkup(site.id, site.tags);
       const isPinned = pinnedIds.has(site.id);
       const researchUrl = buildLuminaUrl('Deep analysis and best practices for ' + site.title + ' (' + (site.category || 'Web App') + ')');
@@ -476,6 +510,7 @@
             '<div class="card-utility-actions">',
               '<a class="btn-card-icon" href="' + escapeHtml(researchUrl) + '" target="_blank" rel="noopener noreferrer" title="Research this product in Lumina" aria-label="Research ' + escapeHtml(site.title) + ' in Lumina"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></a>',
               repoBtn,
+              '<button class="btn-card-icon" type="button" data-action="check-link" data-id="' + escapeHtml(site.id) + '" title="Check website availability" aria-label="Check availability for ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></button>',
               '<button class="btn-card-icon" type="button" data-action="copy" data-url="' + escapeHtml(url) + '" title="Copy website link" aria-label="Copy link for ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>',
               '<button class="btn-card-icon" type="button" data-action="edit" data-id="' + escapeHtml(site.id) + '" title="Edit website" aria-label="Edit ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>',
               '<button class="btn-card-icon danger" type="button" data-action="delete" data-id="' + escapeHtml(site.id) + '" title="Delete website" aria-label="Delete ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>',
@@ -486,10 +521,73 @@
       ].join('');
     }).join('');
   }
+  function renderQuickLaunch() {
+    if (!quickLaunchStripEl) return;
+    const ranked = [...sites].sort((a, b) => {
+      const pinDiff = Number(pinnedIds.has(b.id)) - Number(pinnedIds.has(a.id));
+      if (pinDiff) return pinDiff;
+      return (recentsMap[b.id] || 0) - (recentsMap[a.id] || 0);
+    });
+    quickLaunchStripEl.innerHTML = ranked.slice(0, 4).map((site, index) => {
+      const url = safeUrl(site.url);
+      return '<a class="quick-chip ' + (index === 0 ? 'quick-chip-accent' : '') + '" href="' +
+        escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" data-quick-site="' +
+        escapeHtml(site.id) + '" title="Open ' + escapeHtml(site.title) + '">' +
+        '<span class="quick-chip-mark">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<span class="quick-chip-name">' + escapeHtml(site.title) + '</span>' +
+        '<span class="chip-arrow" aria-hidden="true">↗</span></a>';
+    }).join('');
+  }
+
+  async function runHealthCheck(siteId = '') {
+    if (healthCheckBusy) return;
+    healthCheckBusy = true;
+    if (healthCheckBtn) {
+      healthCheckBtn.disabled = true;
+      healthCheckBtn.classList.add('is-loading');
+      const label = healthCheckBtn.querySelector('span:last-child');
+      if (label) label.textContent = siteId ? 'Checking…' : 'Checking all links…';
+    }
+    if (healthSummaryEl && !siteId) healthSummaryEl.textContent = 'Checking each website endpoint…';
+    try {
+      const endpoint = HEALTH_ENDPOINT + (siteId ? '?id=' + encodeURIComponent(siteId) : '');
+      const response = await fetch(endpoint, { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Health check returned HTTP ' + response.status);
+      const payload = await response.json();
+      (payload.results || []).forEach((result) => linkHealth.set(result.id, result));
+      renderAll();
+      const online = Number(payload.online || 0);
+      const total = Number(payload.total || (payload.results || []).length);
+      const issues = total - online;
+      if (healthSummaryEl) {
+        healthSummaryEl.textContent = issues === 0
+          ? 'All ' + total + ' websites responded successfully · checked ' + new Date(payload.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : online + ' of ' + total + ' websites responded · ' + issues + ' need attention.';
+      }
+      if (siteId) {
+        const result = linkHealth.get(siteId);
+        showToast(result && result.ok ? 'Website responded · HTTP ' + result.httpStatus : 'Website needs attention. Check its URL or deployment.');
+      } else {
+        showToast(issues === 0 ? 'All ' + total + ' website links are responding.' : online + '/' + total + ' websites are responding.');
+      }
+    } catch {
+      if (healthSummaryEl) healthSummaryEl.textContent = 'Link check unavailable. Your saved website links are still usable.';
+      showToast('Could not run the link check. Try again when online.');
+    } finally {
+      healthCheckBusy = false;
+      if (healthCheckBtn) {
+        healthCheckBtn.disabled = false;
+        healthCheckBtn.classList.remove('is-loading');
+        const label = healthCheckBtn.querySelector('span:last-child');
+        if (label) label.textContent = 'Verify all ' + sites.length + ' links';
+      }
+    }
+  }
   function renderAll() {
     renderCategories();
     renderSites();
     syncSearchChrome();
+    renderQuickLaunch();
   }
 
   function focusSearch() {
@@ -514,7 +612,7 @@
     }
 
     sites.forEach((s) => {
-      const hay = `${s.title} ${s.category} ${s.url} ${(s.tags || []).join(' ')}`.toLowerCase();
+      const hay = [s.title, s.category, s.url, s.description, ...(s.tags || [])].join(' ').toLowerCase();
       if (!ql || hay.includes(ql)) {
         list.push({
           group: 'Websites',
@@ -530,6 +628,7 @@
     });
 
     const actions = [
+      { group: 'Actions', icon: '✓', title: 'Verify all website links', meta: 'Live check', run: () => runHealthCheck() },
       { group: 'Actions', icon: '➕', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
       { group: 'Actions', icon: '🌓', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
       { group: 'Actions', icon: '⊞', title: viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View', meta: 'Layout', run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid') },
@@ -645,7 +744,12 @@
       .filter(Boolean);
 
     if (!title || url === '#') {
-      showToast('Please enter a valid website name and URL.');
+      showToast('Enter a name and a valid HTTP or HTTPS website URL.');
+      return;
+    }
+    const duplicate = sites.find((site) => site.url && safeUrl(site.url) === url && site.id !== id);
+    if (duplicate) {
+      showToast('That website is already in your directory.');
       return;
     }
 
@@ -690,11 +794,11 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
     showToast('Exported sites.js — replace your local file to commit permanently.');
   }
 
-  // Import sites from JSON or exported sites.js
+  // Import is a merge, never a destructive replacement of the existing directory.
   function handleImportFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -703,27 +807,60 @@
       try {
         const text = String(reader.result || '');
         let parsed = null;
-        if (file.name.endsWith('.json')) {
+        if (/\.json$/i.test(file.name)) {
           parsed = JSON.parse(text);
         } else {
-          const match = text.match(/window\.MY_WEBSITES\s*=\s*(\[[\s\S]*\]);?/);
+          const match = text.match(/window\.MY_WEBSITES\s*=\s*(\[[\s\S]*\])\s*;?/);
           if (match) parsed = JSON.parse(match[1]);
+        }
+        if (parsed && !Array.isArray(parsed)) {
+          parsed = Array.isArray(parsed.sites) ? parsed.sites : parsed.websites;
         }
         if (!Array.isArray(parsed) || parsed.length === 0) {
           showToast('No valid website entries found in file.');
           return;
         }
-        sites = parsed.filter((s) => s && s.title && s.url);
+        const merged = new Map(sites.map((site) => [site.id, { ...site }]));
+        let importedCount = 0;
+        parsed.forEach((raw) => {
+          if (!raw || typeof raw !== 'object' || !String(raw.title || '').trim()) return;
+          const safeWebsiteUrl = safeUrl(raw.url);
+          if (safeWebsiteUrl === '#') return;
+          const safeRepoUrl = raw.repo ? safeUrl(raw.repo) : '';
+          const matchingById = raw.id ? merged.get(String(raw.id)) : null;
+          const matchingByUrl = Array.from(merged.values()).find((site) => safeUrl(site.url) === safeWebsiteUrl);
+          const existing = matchingById || matchingByUrl;
+          const id = existing ? existing.id : (raw.id ? String(raw.id) : ('site-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)));
+          const next = {
+            ...(existing || {}),
+            id,
+            title: String(raw.title).trim(),
+            url: safeWebsiteUrl,
+            repo: safeRepoUrl && safeRepoUrl !== '#' ? safeRepoUrl : '',
+            icon: String(raw.icon || '🌐').slice(0, 4),
+            category: String(raw.category || 'Productivity & Tools').trim(),
+            status: ['Live', 'In Progress', 'Beta', 'Archived'].includes(raw.status) ? raw.status : 'Live',
+            description: String(raw.description || '').trim(),
+            tags: Array.isArray(raw.tags) ? raw.tags.map((tag) => String(tag).trim()).filter(Boolean).slice(0, 30) : []
+          };
+          merged.set(id, next);
+          importedCount++;
+        });
+        if (importedCount === 0) {
+          showToast('No usable website entries were found in that file.');
+          return;
+        }
+        sites = Array.from(merged.values());
         saveSites();
         renderAll();
-        showToast(`Imported ${sites.length} websites`);
+        showToast('Merged ' + importedCount + ' entries · ' + sites.length + ' websites now in your directory.');
       } catch {
-        showToast('Could not parse file — use exported sites.js or JSON array.');
+        showToast('Could not parse that file. Use a JSON array or an exported sites.js file.');
       } finally {
         importFileInput.value = '';
       }
     };
-    reader.readAsText(file);
+    reader.readAsText(file, 'UTF-8');
   }
 
   function clearFilters() {
@@ -797,6 +934,7 @@
     try { localStorage.removeItem(STORAGE_KEY); } catch {}
     sites = Array.isArray(window.MY_WEBSITES) ? window.MY_WEBSITES.map((d) => ({ ...d })) : [];
     expandedTagCards.clear();
+    linkHealth.clear();
     clearFilters();
     showToast('Restored default sites from sites.js');
   });
@@ -819,6 +957,18 @@
     activeCategory = btn.getAttribute('data-category');
     renderAll();
   });
+
+  if (quickLaunchStripEl) {
+    quickLaunchStripEl.addEventListener('click', (e) => {
+      const link = e.target.closest('[data-quick-site]');
+      if (!link) return;
+      e.preventDefault();
+      const destination = link.href;
+      recordVisit(link.getAttribute('data-quick-site'));
+      window.open(destination, '_blank', 'noopener,noreferrer');
+    });
+  }
+  if (healthCheckBtn) healthCheckBtn.addEventListener('click', () => runHealthCheck());
 
   // Cursor spotlight tracking on cards
   sitesGridEl.addEventListener('pointermove', (e) => {
@@ -867,11 +1017,13 @@
     } else if (action === 'copy') {
       const url = btn.getAttribute('data-url');
       try {
-        await navigator.clipboard.writeText(url);
+        await copyText(url);
         showToast('Link copied to clipboard');
       } catch {
         showToast('Copy failed — please copy manually.');
       }
+    } else if (action === 'check-link') {
+      await runHealthCheck(btn.getAttribute('data-id'));
     } else if (action === 'edit') {
       const id = btn.getAttribute('data-id');
       const target = sites.find((s) => s.id === id);

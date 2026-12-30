@@ -7,10 +7,10 @@
  */
 
 window.PROFILE_CONFIG = {
-  name: "A growing collection of useful products.",
+  name: "A workspace for everything I build.",
   initials: "KK",
-  role: "Independent builder | AI and web creator",
-  bio: "A growing collection of useful tools, thoughtful experiments, and digital experiences. Pick a product and get straight to work.",
+  role: "INDEPENDENT DIGITAL STUDIO · AI & WEB CREATOR",
+  bio: "Nineteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
   owner: "Kaptan Krrish"
 };
 
