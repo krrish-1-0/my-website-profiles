@@ -10,7 +10,7 @@ window.PROFILE_CONFIG = {
   name: "A workspace for everything I build.",
   initials: "KK",
   role: "INDEPENDENT DIGITAL STUDIO · AI & WEB CREATOR",
-  bio: "Nineteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
+  bio: "Eighteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
   owner: "Kaptan Krrish"
 };
 
@@ -188,17 +188,6 @@ window.MY_WEBSITES = [
     icon: "♟️",
     description: "Unified flagship gaming suite combining OmniPlay Club (200+ games) and ChessMind Arena Pro (FIDE Chess, Web Worker AI, Othello, Quarto, Mancala & Hex).",
     tags: ["Chess", "200+ Games", "Multiplayer", "Mind Games"]
-  },
-  {
-    id: "chess-mind-arena",
-    title: "Chess Mind Arena — 50 Synced 2-Player Strategy Games",
-    url: "https://chess-mind-arena.vercel.app",
-    repo: "https://github.com/krrish-1-0/chess-mind-arena.git",
-    category: "Games & Entertainment",
-    status: "Live",
-    icon: "♚",
-    description: "Grandmaster Mind Arena featuring real FIDE Chess and 50 synced 2-player mind & strategy games with instant room play.",
-    tags: ["Chess", "50 Games", "2-Player", "Strategy"]
   },
   {
     id: "folio-notebook-studio",
