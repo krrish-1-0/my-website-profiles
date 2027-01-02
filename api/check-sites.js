@@ -1,4 +1,6 @@
 const SITES = [
+  { id: "tubegrid-pro", url: "https://tubegrid-pro.vercel.app" },
+  { id: "dayframe", url: "https://dayframe-wheat.vercel.app/" },
   { id: "streamdesk-studio", url: "https://streamdesk-studio.vercel.app" },
   { id: "book-mode-reader", url: "https://book-mode-reader.vercel.app/" },
   { id: "voxrep", url: "https://voxrep.vercel.app/" },

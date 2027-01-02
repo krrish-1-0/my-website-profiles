@@ -10,11 +10,22 @@ window.PROFILE_CONFIG = {
   name: "A workspace for everything I build.",
   initials: "KK",
   role: "INDEPENDENT DIGITAL STUDIO · AI & WEB CREATOR",
-  bio: "Nineteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
+  bio: "Twenty live products and experiments across productivity, media, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
   owner: "Kaptan Krrish"
 };
 
 window.MY_WEBSITES = [
+  {
+    id: "tubegrid-pro",
+    title: "TubeGrid Pro — Live YouTube Category & Tag Hub",
+    url: "https://tubegrid-pro.vercel.app",
+    repo: "https://github.com/krrish-1-0/tubegrid-pro.git",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "📺",
+    description: "OLED dark-mode YouTube category & tag management hub with all 15 official categories, custom user-built category hubs, automatic zero-key live YouTube feeds, instant playback, Tag Studio, and live analytics.",
+    tags: ["YouTube", "Live Data", "Categories", "Next.js"]
+  },
   {
     id: "dayframe",
     title: "Dayframe — Notes, Daily Log, Schedule & Reports",
