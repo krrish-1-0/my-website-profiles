@@ -10,7 +10,7 @@
   const LUMINA_BASE = 'https://lumina-ai-search.vercel.app/';
   const HEALTH_ENDPOINT = '/api/check-sites';
 
-  const CAT_COLORS = ['#4f8cff', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+  const CAT_COLORS = ['#5b8cff', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
 
   // DOM Elements
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -20,6 +20,7 @@
   const profileBioEl = document.getElementById('profileBio');
   const footerOwnerEl = document.getElementById('footerOwner');
   const siteCounterEl = document.getElementById('siteCounter');
+  const visibleCountBadgeEl = document.getElementById('visibleCountBadge');
   const statTotalEl = document.getElementById('statTotal');
   const statLiveEl = document.getElementById('statLive');
   const statCategoriesEl = document.getElementById('statCategories');
@@ -55,6 +56,7 @@
   const cmdModal = document.getElementById('cmdModal');
   const cmdInput = document.getElementById('cmdInput');
   const cmdList = document.getElementById('cmdList');
+  const closeCmdBtn = document.getElementById('closeCmdBtn');
 
   // Modal Elements
   const siteModal = document.getElementById('siteModal');
@@ -62,6 +64,7 @@
   const closeModalBtn = document.getElementById('closeModalBtn');
   const cancelModalBtn = document.getElementById('cancelModalBtn');
   const siteForm = document.getElementById('siteForm');
+  const formErrorEl = document.getElementById('formError');
 
   const siteIdInput = document.getElementById('siteId');
   const siteTitleInput = document.getElementById('siteTitle');
@@ -79,12 +82,12 @@
   // State
   let sites = loadSites();
   let pinnedIds = loadPins();
-  let recentsMap = loadRecents(); // { [siteId]: timestamp }
+  let recentsMap = loadRecents();
   let sortMode = loadSortMode();
   let activeCategory = 'All';
   let searchQuery = '';
   let viewMode = loadViewMode();
-  let expandedTagCards = new Set();
+  const expandedTagCards = new Set();
   let toastTimer = null;
   let pendingDeleteId = null;
   let pendingReset = false;
@@ -92,6 +95,7 @@
   let cmdActiveIdx = 0;
   let cmdItems = [];
   const linkHealth = new Map();
+  let checkingSiteId = '';
   let healthCheckBusy = false;
 
   // Helpers
@@ -102,6 +106,14 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function highlightMatch(text, query) {
+    const safe = escapeHtml(text);
+    const q = String(query || '').trim();
+    if (!q) return safe;
+    const escapedQ = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return safe.replace(new RegExp(`(${escapedQ})`, 'ig'), '<mark>$1</mark>');
   }
 
   function safeUrl(rawUrl) {
@@ -163,16 +175,39 @@
   }
 
   function showToast(message) {
-    if (toastMessageEl) {
-      toastMessageEl.textContent = message;
-    } else {
-      toastEl.textContent = message;
-    }
+    if (toastMessageEl) toastMessageEl.textContent = message;
+    else toastEl.textContent = message;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove('show');
-    }, 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  function showFormError(msg) {
+    if (!formErrorEl) return;
+    if (!msg) {
+      formErrorEl.textContent = '';
+      formErrorEl.classList.add('hidden');
+      return;
+    }
+    formErrorEl.textContent = msg;
+    formErrorEl.classList.remove('hidden');
+  }
+
+  function trapFocus(container, e) {
+    if (e.key !== 'Tab') return;
+    const focusables = container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusables.length) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
   }
 
   function syncSearchChrome() {
@@ -184,7 +219,13 @@
     }
   }
 
-  // Storage
+  function syncHealthBtnLabel() {
+    if (!healthCheckBtn || healthCheckBusy) return;
+    const label = healthCheckBtn.querySelector('span');
+    if (label) label.textContent = `Verify all ${sites.length} links`;
+  }
+
+  // Storage (preserving all 6 exact keys)
   function loadSites() {
     const defaults = Array.isArray(window.MY_WEBSITES) ? window.MY_WEBSITES : [];
     try {
@@ -228,9 +269,7 @@
   }
 
   function savePins() {
-    try {
-      localStorage.setItem(PINS_KEY, JSON.stringify(Array.from(pinnedIds)));
-    } catch {}
+    try { localStorage.setItem(PINS_KEY, JSON.stringify(Array.from(pinnedIds))); } catch {}
   }
 
   function loadRecents() {
@@ -247,9 +286,7 @@
   function recordVisit(siteId) {
     if (!siteId) return;
     recentsMap[siteId] = Date.now();
-    try {
-      localStorage.setItem(RECENTS_KEY, JSON.stringify(recentsMap));
-    } catch {}
+    try { localStorage.setItem(RECENTS_KEY, JSON.stringify(recentsMap)); } catch {}
     renderCategories();
     renderQuickLaunch();
   }
@@ -265,16 +302,13 @@
   function setSortMode(mode) {
     sortMode = ['default', 'recent', 'az', 'za', 'category'].includes(mode) ? mode : 'default';
     if (sortSelect) sortSelect.value = sortMode;
-    try {
-      localStorage.setItem(SORT_KEY, sortMode);
-    } catch {}
+    try { localStorage.setItem(SORT_KEY, sortMode); } catch {}
     renderSites();
   }
 
   function loadViewMode() {
     try {
-      const saved = localStorage.getItem(VIEW_KEY);
-      return saved === 'list' ? 'list' : 'grid';
+      return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid';
     } catch {
       return 'grid';
     }
@@ -282,9 +316,7 @@
 
   function setViewMode(mode) {
     viewMode = mode === 'list' ? 'list' : 'grid';
-    try {
-      localStorage.setItem(VIEW_KEY, viewMode);
-    } catch {}
+    try { localStorage.setItem(VIEW_KEY, viewMode); } catch {}
     sitesGridEl.classList.toggle('view-list', viewMode === 'list');
     const isGrid = viewMode === 'grid';
     viewGridBtn.classList.toggle('active', isGrid);
@@ -293,7 +325,7 @@
     viewListBtn.setAttribute('aria-pressed', String(!isGrid));
   }
 
-  // Profile Init
+  // Profile & Theme
   function initProfile() {
     const cfg = window.PROFILE_CONFIG || {};
     if (cfg.name) profileNameEl.textContent = cfg.name;
@@ -303,18 +335,15 @@
     if (cfg.owner) footerOwnerEl.textContent = cfg.owner;
   }
 
-  // Theme
   function applyThemeMeta(theme) {
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'light' ? '#f6f7f9' : '#0b0c10');
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#f7f8fa' : '#090b0f');
     }
   }
 
   function initTheme() {
     let saved = 'dark';
-    try {
-      saved = localStorage.getItem(THEME_KEY) || 'dark';
-    } catch {}
+    try { saved = localStorage.getItem(THEME_KEY) || 'dark'; } catch {}
     document.documentElement.setAttribute('data-theme', saved);
     applyThemeMeta(saved);
   }
@@ -323,24 +352,25 @@
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const next = current === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    try {
-      localStorage.setItem(THEME_KEY, next);
-    } catch {}
+    try { localStorage.setItem(THEME_KEY, next); } catch {}
     applyThemeMeta(next);
   }
 
-  // Rendering
+  // Stats & Categories
   function updateStats(counts) {
     const total = sites.length;
-    const liveCount = sites.filter((s) => { const checked = linkHealth.get(s.id); return checked ? checked.ok : (s.status || 'Live').toLowerCase() === 'live'; }).length;
+    const liveCount = sites.filter((s) => {
+      const checked = linkHealth.get(s.id);
+      return checked ? checked.ok : (s.status || 'Live').toLowerCase() === 'live';
+    }).length;
     siteCounterEl.textContent = `${total} ${total === 1 ? 'Website' : 'Websites'}`;
     if (statTotalEl) statTotalEl.textContent = String(total);
     if (statLiveEl) statLiveEl.textContent = String(liveCount);
     if (statCategoriesEl) statCategoriesEl.textContent = String(counts.size);
+    syncHealthBtnLabel();
 
     if (statCategoryBarEl && total > 0) {
-      const entries = Array.from(counts.entries());
-      statCategoryBarEl.innerHTML = entries
+      statCategoryBarEl.innerHTML = Array.from(counts.entries())
         .map(([cat, count], idx) => {
           const pct = ((count / total) * 100).toFixed(1);
           const color = CAT_COLORS[idx % CAT_COLORS.length];
@@ -366,21 +396,12 @@
     if (recentCount > 0) categories.push('Recent');
     categories.push(...Array.from(counts.keys()));
 
-    if (!categories.includes(activeCategory)) {
-      activeCategory = 'All';
-    }
+    if (!categories.includes(activeCategory)) activeCategory = 'All';
 
     categoryFiltersEl.innerHTML = categories
       .map((cat) => {
-        const count =
-          cat === 'All'
-            ? sites.length
-            : cat === 'Pinned'
-              ? pinnedCount
-              : cat === 'Recent'
-                ? recentCount
-                : (counts.get(cat) || 0);
-        const label = cat === 'Pinned' ? '★ Pinned' : cat === 'Recent' ? '🕒 Recent' : cat;
+        const count = cat === 'All' ? sites.length : cat === 'Pinned' ? pinnedCount : cat === 'Recent' ? recentCount : (counts.get(cat) || 0);
+        const label = cat === 'Pinned' ? '★ Pinned' : cat === 'Recent' ? 'Recent' : cat;
         const isActive = cat === activeCategory;
         return `<button class="filter-pill ${isActive ? 'active' : ''}" data-category="${escapeHtml(cat)}" type="button" role="tab" aria-selected="${isActive}"><span>${escapeHtml(label)}</span><span class="filter-count">${count}</span></button>`;
       })
@@ -393,26 +414,14 @@
     const q = searchQuery.trim().toLowerCase();
     const filtered = sites.filter((site) => {
       const cat = (site.category || 'Uncategorized').trim();
-      if (activeCategory === 'Pinned') {
-        if (!pinnedIds.has(site.id)) return false;
-      } else if (activeCategory === 'Recent') {
-        if (!recentsMap[site.id]) return false;
-      } else if (activeCategory !== 'All' && cat !== activeCategory) {
-        return false;
-      }
-
+      if (activeCategory === 'Pinned' && !pinnedIds.has(site.id)) return false;
+      if (activeCategory === 'Recent' && !recentsMap[site.id]) return false;
+      if (!['All', 'Pinned', 'Recent'].includes(activeCategory) && cat !== activeCategory) return false;
       if (!q) return true;
       const haystack = [
-        site.title,
-        site.url,
-        site.repo,
-        site.category,
-        site.description,
-        site.status,
+        site.title, site.url, site.repo, site.category, site.description, site.status,
         ...(Array.isArray(site.tags) ? site.tags : [])
-      ]
-        .join(' ')
-        .toLowerCase();
+      ].join(' ').toLowerCase();
       return haystack.includes(q);
     });
 
@@ -433,35 +442,29 @@
 
   function renderTagsMarkup(siteId, rawTags) {
     const tags = Array.isArray(rawTags) ? rawTags.filter(Boolean) : [];
-    if (tags.length === 0) return '';
-
+    if (!tags.length) return '';
     const isExpanded = expandedTagCards.has(siteId);
-    const maxVisible = 2;
+    const maxVisible = 3;
     const visible = isExpanded ? tags : tags.slice(0, maxVisible);
     const overflowCount = tags.length - maxVisible;
-
     const chips = visible
       .map((t) => `<button class="tag-chip" type="button" data-action="filter-tag" data-tag="${escapeHtml(t)}" title="Filter by ${escapeHtml(t)}">${escapeHtml(t)}</button>`)
       .join('');
-
     if (!isExpanded && overflowCount > 0) {
-      const hiddenList = tags.slice(maxVisible).join(', ');
-      return `<div class="site-tags">${chips}<button class="tag-chip tag-more" type="button" data-action="expand-tags" data-id="${escapeHtml(siteId)}" title="More tags: ${escapeHtml(hiddenList)}" aria-label="Show ${overflowCount} more tags">+${overflowCount}</button></div>`;
+      return `<div class="site-tags">${chips}<button class="tag-chip tag-more" type="button" data-action="expand-tags" data-id="${escapeHtml(siteId)}" aria-label="Show ${overflowCount} more tags">+${overflowCount}</button></div>`;
     }
     if (isExpanded && overflowCount > 0) {
       return `<div class="site-tags">${chips}<button class="tag-chip tag-more" type="button" data-action="collapse-tags" data-id="${escapeHtml(siteId)}" aria-label="Show fewer tags">Less</button></div>`;
     }
-
     return `<div class="site-tags">${chips}</div>`;
   }
 
   function renderSites() {
     const filtered = getFilteredSites();
     sitesGridEl.classList.toggle('view-list', viewMode === 'list');
-
-    if (resultsAnnouncementEl) {
-      resultsAnnouncementEl.textContent = 'Showing ' + filtered.length + ' ' + (filtered.length === 1 ? 'website' : 'websites') + '.';
-    }
+    const countLabel = `${filtered.length} ${filtered.length === 1 ? 'product' : 'products'}`;
+    if (visibleCountBadgeEl) visibleCountBadgeEl.textContent = countLabel;
+    if (resultsAnnouncementEl) resultsAnnouncementEl.textContent = `Showing ${countLabel}.`;
 
     if (filtered.length === 0) {
       sitesGridEl.innerHTML = '';
@@ -476,51 +479,52 @@
       const domain = getDomain(url);
       const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
       const checked = linkHealth.get(site.id);
-      const status = checked ? (checked.ok ? 'Verified' : 'Needs attention') : (site.status || 'Live');
-      const dotClass = checked ? (checked.ok ? 'dot-live' : 'dot-down') : getStatusDotClass(status);
+      const isChecking = checkingSiteId === site.id;
+      const status = isChecking ? 'Checking…' : checked ? (checked.ok ? 'Verified' : 'Needs attention') : (site.status || 'Live');
+      const dotClass = isChecking ? 'dot-wip' : checked ? (checked.ok ? 'dot-live' : 'dot-down') : getStatusDotClass(status);
       const tagsHtml = renderTagsMarkup(site.id, site.tags);
       const isPinned = pinnedIds.has(site.id);
-      const researchUrl = buildLuminaUrl('Deep analysis and best practices for ' + site.title + ' (' + (site.category || 'Web App') + ')');
-      const staggerDelay = Math.min(idx * 24, 240);
+      const researchUrl = buildLuminaUrl(`Deep analysis and best practices for ${site.title} (${site.category || 'Web App'})`);
       const accent = CAT_COLORS[idx % CAT_COLORS.length];
 
       const repoBtn = repoUrl && repoUrl !== '#'
-        ? '<a class="btn-card-icon" href="' + escapeHtml(repoUrl) + '" target="_blank" rel="noopener noreferrer" title="View GitHub repository" aria-label="View GitHub repository for ' + escapeHtml(site.title) + '">' +
-          '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>'
+        ? `<a class="btn-card-icon" href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer" title="GitHub repository" aria-label="View GitHub repository for ${escapeHtml(site.title)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55 0-.27-.01-1.15-.02-2.09-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>`
         : '';
 
-      return [
-        '<article class="site-card ' + (isPinned ? 'is-pinned' : '') + '" data-id="' + escapeHtml(site.id) + '" style="--card-accent:' + accent + ';animation-delay:' + staggerDelay + 'ms">',
-          '<div class="site-card-topline">',
-            '<span class="site-category"><span class="category-marker" aria-hidden="true"></span>' + escapeHtml(site.category || 'General') + '</span>',
-            '<div class="site-card-meta">',
-              '<span class="card-status" title="Status: ' + escapeHtml(status) + '"><span class="status-dot ' + dotClass + '" aria-hidden="true"></span><span class="status-label">' + escapeHtml(status) + '</span></span>',
-              '<button class="btn-pin ' + (isPinned ? 'active' : '') + '" type="button" data-action="pin" data-id="' + escapeHtml(site.id) + '" title="' + (isPinned ? 'Unpin website' : 'Pin website') + '" aria-label="' + (isPinned ? 'Unpin' : 'Pin') + ' ' + escapeHtml(site.title) + '" aria-pressed="' + isPinned + '">',
-                '<svg width="15" height="15" viewBox="0 0 24 24" fill="' + (isPinned ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-              '</button>',
-            '</div>',
-          '</div>',
-          '<div class="site-card-heading">',
-            '<div class="site-icon-box" aria-hidden="true">' + icon + '</div>',
-            '<div class="card-titles"><h3 class="site-title" title="' + escapeHtml(site.title) + '">' + escapeHtml(site.title) + '</h3><span class="site-domain" title="' + escapeHtml(url) + '">' + escapeHtml(domain) + '</span></div>',
-          '</div>',
-          '<p class="site-desc" title="' + escapeHtml(site.description || '') + '">' + escapeHtml(site.description || 'No description added yet.') + '</p>',
-          tagsHtml,
-          '<div class="card-foot">',
-            '<div class="card-utility-actions">',
-              '<a class="btn-card-icon" href="' + escapeHtml(researchUrl) + '" target="_blank" rel="noopener noreferrer" title="Research this product in Lumina" aria-label="Research ' + escapeHtml(site.title) + ' in Lumina"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></a>',
-              repoBtn,
-              '<button class="btn-card-icon" type="button" data-action="check-link" data-id="' + escapeHtml(site.id) + '" title="Check website availability" aria-label="Check availability for ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></button>',
-              '<button class="btn-card-icon" type="button" data-action="copy" data-url="' + escapeHtml(url) + '" title="Copy website link" aria-label="Copy link for ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>',
-              '<button class="btn-card-icon" type="button" data-action="edit" data-id="' + escapeHtml(site.id) + '" title="Edit website" aria-label="Edit ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>',
-              '<button class="btn-card-icon danger" type="button" data-action="delete" data-id="' + escapeHtml(site.id) + '" title="Delete website" aria-label="Delete ' + escapeHtml(site.title) + '"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>',
-            '</div>',
-            '<a class="btn-open" href="' + escapeHtml(url) + '" data-action="visit" data-id="' + escapeHtml(site.id) + '" target="_blank" rel="noopener noreferrer" aria-label="Open ' + escapeHtml(site.title) + '"><span>Open product</span><span aria-hidden="true">↗</span></a>',
-          '</div>',
-        '</article>'
-      ].join('');
+      return `<article class="site-card ${isPinned ? 'is-pinned' : ''} ${isChecking ? 'is-checking' : ''}" data-id="${escapeHtml(site.id)}" style="--card-accent:${accent}">
+        <div class="site-card-topline">
+          <span class="site-category"><span class="category-marker" aria-hidden="true"></span>${escapeHtml(site.category || 'General')}</span>
+          <div class="site-card-meta">
+            <span class="card-status" title="Status: ${escapeHtml(status)}"><span class="status-dot ${dotClass}" aria-hidden="true"></span><span>${escapeHtml(status)}</span></span>
+            <button class="btn-pin ${isPinned ? 'active' : ''}" type="button" data-action="pin" data-id="${escapeHtml(site.id)}" title="${isPinned ? 'Unpin' : 'Pin to top'}" aria-label="${isPinned ? 'Unpin' : 'Pin'} ${escapeHtml(site.title)}" aria-pressed="${isPinned}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="${isPinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="site-card-heading">
+          <div class="site-icon-box" aria-hidden="true">${icon}</div>
+          <div class="card-titles">
+            <h3 class="site-title" title="${escapeHtml(site.title)}">${escapeHtml(site.title)}</h3>
+            <span class="site-domain" title="${escapeHtml(url)}">${escapeHtml(domain)}</span>
+          </div>
+        </div>
+        <p class="site-desc">${escapeHtml(site.description || 'No description added yet.')}</p>
+        ${tagsHtml}
+        <div class="card-foot">
+          <div class="card-utility-actions">
+            <a class="btn-card-icon" href="${escapeHtml(researchUrl)}" target="_blank" rel="noopener noreferrer" title="Research in Lumina" aria-label="Research ${escapeHtml(site.title)} in Lumina"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg></a>
+            ${repoBtn}
+            <button class="btn-card-icon" type="button" data-action="check-link" data-id="${escapeHtml(site.id)}" title="Verify availability" aria-label="Verify availability for ${escapeHtml(site.title)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></button>
+            <button class="btn-card-icon" type="button" data-action="copy" data-url="${escapeHtml(url)}" title="Copy link" aria-label="Copy link for ${escapeHtml(site.title)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button class="btn-card-icon" type="button" data-action="edit" data-id="${escapeHtml(site.id)}" title="Edit" aria-label="Edit ${escapeHtml(site.title)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+            <button class="btn-card-icon danger" type="button" data-action="delete" data-id="${escapeHtml(site.id)}" title="Delete" aria-label="Delete ${escapeHtml(site.title)}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </div>
+          <a class="btn-open" href="${escapeHtml(url)}" data-action="visit" data-id="${escapeHtml(site.id)}" target="_blank" rel="noopener noreferrer" aria-label="Open ${escapeHtml(site.title)}"><span>Open</span><span aria-hidden="true">↗</span></a>
+        </div>
+      </article>`;
     }).join('');
   }
+
   function renderQuickLaunch() {
     if (!quickLaunchStripEl) return;
     const ranked = [...sites].sort((a, b) => {
@@ -530,59 +534,62 @@
     });
     quickLaunchStripEl.innerHTML = ranked.slice(0, 4).map((site, index) => {
       const url = safeUrl(site.url);
-      return '<a class="quick-chip ' + (index === 0 ? 'quick-chip-accent' : '') + '" href="' +
-        escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" data-quick-site="' +
-        escapeHtml(site.id) + '" title="Open ' + escapeHtml(site.title) + '">' +
-        '<span class="quick-chip-mark">' + String(index + 1).padStart(2, '0') + '</span>' +
-        '<span class="quick-chip-name">' + escapeHtml(site.title) + '</span>' +
-        '<span class="chip-arrow" aria-hidden="true">↗</span></a>';
+      return `<a class="quick-chip ${index === 0 ? 'quick-chip-accent' : ''}" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer" data-quick-site="${escapeHtml(site.id)}" title="Open ${escapeHtml(site.title)}"><span class="quick-chip-mark">${String(index + 1).padStart(2, '0')}</span><span class="quick-chip-name">${escapeHtml(site.title)}</span><span class="chip-arrow" aria-hidden="true">↗</span></a>`;
     }).join('');
   }
 
   async function runHealthCheck(siteId = '') {
     if (healthCheckBusy) return;
     healthCheckBusy = true;
+    checkingSiteId = siteId;
     if (healthCheckBtn) {
       healthCheckBtn.disabled = true;
-      healthCheckBtn.classList.add('is-loading');
-      const label = healthCheckBtn.querySelector('span:last-child');
+      const label = healthCheckBtn.querySelector('span');
       if (label) label.textContent = siteId ? 'Checking…' : 'Checking all links…';
     }
-    if (healthSummaryEl && !siteId) healthSummaryEl.textContent = 'Checking each website endpoint…';
+    if (healthSummaryEl) {
+      healthSummaryEl.classList.remove('is-error');
+      if (!siteId) healthSummaryEl.textContent = 'Checking each website endpoint…';
+    }
+    if (siteId) renderSites();
+
     try {
       const endpoint = HEALTH_ENDPOINT + (siteId ? '?id=' + encodeURIComponent(siteId) : '');
       const response = await fetch(endpoint, { method: 'GET', cache: 'no-store', headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Health check returned HTTP ' + response.status);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const payload = await response.json();
       (payload.results || []).forEach((result) => linkHealth.set(result.id, result));
+      checkingSiteId = '';
       renderAll();
       const online = Number(payload.online || 0);
       const total = Number(payload.total || (payload.results || []).length);
       const issues = total - online;
       if (healthSummaryEl) {
         healthSummaryEl.textContent = issues === 0
-          ? 'All ' + total + ' websites responded successfully · checked ' + new Date(payload.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-          : online + ' of ' + total + ' websites responded · ' + issues + ' need attention.';
+          ? `All ${total} websites responded · checked ${new Date(payload.checkedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+          : `${online} of ${total} websites responded · ${issues} need attention.`;
       }
       if (siteId) {
         const result = linkHealth.get(siteId);
-        showToast(result && result.ok ? 'Website responded · HTTP ' + result.httpStatus : 'Website needs attention. Check its URL or deployment.');
+        showToast(result && result.ok ? `Website responded · HTTP ${result.httpStatus}` : 'Website needs attention.');
       } else {
-        showToast(issues === 0 ? 'All ' + total + ' website links are responding.' : online + '/' + total + ' websites are responding.');
+        showToast(issues === 0 ? `All ${total} website links are responding.` : `${online}/${total} websites are responding.`);
       }
     } catch {
-      if (healthSummaryEl) healthSummaryEl.textContent = 'Link check unavailable. Your saved website links are still usable.';
-      showToast('Could not run the link check. Try again when online.');
+      checkingSiteId = '';
+      if (siteId) renderSites();
+      if (healthSummaryEl) {
+        healthSummaryEl.classList.add('is-error');
+        healthSummaryEl.textContent = 'Live check endpoint unavailable here. Your saved website links still open directly.';
+      }
+      showToast('Link check endpoint unavailable in this environment.');
     } finally {
       healthCheckBusy = false;
-      if (healthCheckBtn) {
-        healthCheckBtn.disabled = false;
-        healthCheckBtn.classList.remove('is-loading');
-        const label = healthCheckBtn.querySelector('span:last-child');
-        if (label) label.textContent = 'Verify all ' + sites.length + ' links';
-      }
+      if (healthCheckBtn) healthCheckBtn.disabled = false;
+      syncHealthBtnLabel();
     }
   }
+
   function renderAll() {
     renderCategories();
     renderSites();
@@ -595,7 +602,7 @@
     searchInput.select();
   }
 
-  // Command Palette (Ctrl+K)
+  // Command Palette
   function buildCmdItems(rawQuery) {
     const q = (rawQuery || '').trim();
     const ql = q.toLowerCase();
@@ -607,7 +614,7 @@
         icon: '✨',
         title: `Research "${q}" in Lumina AI`,
         meta: 'Deep Web',
-        run: () => window.open(buildLuminaUrl(q), '_blank', 'noopener,noreferrer'),
+        run: () => window.open(buildLuminaUrl(q), '_blank', 'noopener,noreferrer')
       });
     }
 
@@ -622,29 +629,33 @@
           run: () => {
             recordVisit(s.id);
             window.open(safeUrl(s.url), '_blank', 'noopener,noreferrer');
-          },
+          }
         });
       }
     });
 
     const actions = [
       { group: 'Actions', icon: '✓', title: 'Verify all website links', meta: 'Live check', run: () => runHealthCheck() },
-      { group: 'Actions', icon: '➕', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
-      { group: 'Actions', icon: '🌓', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
+      { group: 'Actions', icon: '＋', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
+      { group: 'Actions', icon: '◐', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
       { group: 'Actions', icon: '⊞', title: viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View', meta: 'Layout', run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid') },
-      { group: 'Actions', icon: '🎲', title: 'Launch Random Website', meta: 'Surprise', run: () => {
-        if (!sites.length) return;
-        const pick = sites[Math.floor(Math.random() * sites.length)];
-        recordVisit(pick.id);
-        window.open(safeUrl(pick.url), '_blank', 'noopener,noreferrer');
-      }},
-      { group: 'Actions', icon: '⬇️', title: 'Export sites.js', meta: 'Backup', run: () => exportSitesJs() },
+      {
+        group: 'Actions',
+        icon: '↗',
+        title: 'Launch Random Website',
+        meta: 'Explore',
+        run: () => {
+          if (!sites.length) return;
+          const pick = sites[Math.floor(Math.random() * sites.length)];
+          recordVisit(pick.id);
+          window.open(safeUrl(pick.url), '_blank', 'noopener,noreferrer');
+        }
+      },
+      { group: 'Actions', icon: '↓', title: 'Export sites.js', meta: 'Backup', run: () => exportSitesJs() }
     ];
 
     actions.forEach((a) => {
-      if (!ql || `${a.title} ${a.meta}`.toLowerCase().includes(ql)) {
-        list.push(a);
-      }
+      if (!ql || `${a.title} ${a.meta}`.toLowerCase().includes(ql)) list.push(a);
     });
 
     return list;
@@ -652,32 +663,39 @@
 
   function renderCmdPalette() {
     if (!cmdList || !cmdInput) return;
-    cmdItems = buildCmdItems(cmdInput.value);
+    const rawQ = cmdInput.value.trim();
+    cmdItems = buildCmdItems(rawQ);
     if (cmdActiveIdx >= cmdItems.length) cmdActiveIdx = 0;
 
     if (!cmdItems.length) {
-      cmdList.innerHTML = `<div class="cmd-group-label" style="text-align:center;padding:24px;">No matching sites or actions.</div>`;
+      cmdInput.removeAttribute('aria-activedescendant');
+      cmdList.innerHTML = `<div class="cmd-group-label" style="justify-content:center;padding:24px;">No matching sites or actions.</div>`;
       return;
     }
+
+    const groupCounts = new Map();
+    cmdItems.forEach((it) => groupCounts.set(it.group, (groupCounts.get(it.group) || 0) + 1));
 
     let lastGroup = '';
     cmdList.innerHTML = cmdItems
       .map((item, i) => {
-        const hdr = item.group !== lastGroup ? `<div class="cmd-group-label">${escapeHtml(item.group)}</div>` : '';
+        const hdr = item.group !== lastGroup
+          ? `<div class="cmd-group-label"><span>${escapeHtml(item.group)}</span><span>${groupCounts.get(item.group)}</span></div>`
+          : '';
         lastGroup = item.group;
-        return `${hdr}<button type="button" class="cmd-item ${i === cmdActiveIdx ? 'is-active' : ''}" data-cmd-idx="${i}" role="option" aria-selected="${i === cmdActiveIdx}"><span class="cmd-item-main"><span class="cmd-item-icon" aria-hidden="true">${escapeHtml(item.icon)}</span><span class="cmd-item-title">${escapeHtml(item.title)}</span></span><span class="cmd-item-meta">${escapeHtml(item.meta)}</span></button>`;
+        const optId = `cmd-opt-${i}`;
+        const active = i === cmdActiveIdx;
+        return `${hdr}<button type="button" id="${optId}" class="cmd-item ${active ? 'is-active' : ''}" data-cmd-idx="${i}" role="option" aria-selected="${active}"><span class="cmd-item-main"><span class="cmd-item-icon" aria-hidden="true">${escapeHtml(item.icon)}</span><span class="cmd-item-title">${highlightMatch(item.title, rawQ)}</span></span><span class="cmd-item-meta">${escapeHtml(item.meta)}</span></button>`;
       })
       .join('');
 
+    cmdInput.setAttribute('aria-activedescendant', `cmd-opt-${cmdActiveIdx}`);
     const activeEl = cmdList.querySelector('.cmd-item.is-active');
     if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
   }
 
   function openCmdPalette() {
-    if (!cmdModal) {
-      focusSearch();
-      return;
-    }
+    if (!cmdModal) { focusSearch(); return; }
     lastFocusedEl = document.activeElement;
     cmdActiveIdx = 0;
     cmdInput.value = '';
@@ -698,8 +716,9 @@
   // Modal Logic
   function openModal(site = null) {
     lastFocusedEl = document.activeElement;
+    showFormError('');
     if (site) {
-      modalTitle.textContent = 'Edit Website';
+      modalTitle.textContent = 'Edit website';
       siteIdInput.value = site.id;
       siteTitleInput.value = site.title || '';
       siteIconInput.value = site.icon || '';
@@ -710,7 +729,7 @@
       siteDescInput.value = site.description || '';
       siteTagsInput.value = Array.isArray(site.tags) ? site.tags.join(', ') : '';
     } else {
-      modalTitle.textContent = 'Add Website';
+      modalTitle.textContent = 'Add website';
       siteForm.reset();
       siteIdInput.value = '';
       siteStatusInput.value = 'Live';
@@ -721,6 +740,7 @@
 
   function closeModal() {
     siteModal.classList.add('hidden');
+    showFormError('');
     if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
       lastFocusedEl.focus();
       lastFocusedEl = null;
@@ -738,18 +758,19 @@
     const category = siteCategoryInput.value.trim() || 'Productivity & Tools';
     const status = siteStatusInput.value;
     const description = siteDescInput.value.trim();
-    const tags = siteTagsInput.value
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean);
+    const tags = siteTagsInput.value.split(',').map((t) => t.trim()).filter(Boolean);
 
     if (!title || url === '#') {
-      showToast('Enter a name and a valid HTTP or HTTPS website URL.');
+      showFormError('Enter a website name and a valid HTTP or HTTPS URL.');
+      return;
+    }
+    if (repoRaw && repo === '#') {
+      showFormError('GitHub repository URL must be a valid HTTP or HTTPS link.');
       return;
     }
     const duplicate = sites.find((site) => site.url && safeUrl(site.url) === url && site.id !== id);
     if (duplicate) {
-      showToast('That website is already in your directory.');
+      showFormError('That website URL is already listed in your directory.');
       return;
     }
 
@@ -760,7 +781,7 @@
       expandedTagCards.delete(id);
       showToast(`Updated "${title}"`);
     } else {
-      const newSite = {
+      sites.unshift({
         id: `site-${Date.now()}`,
         title,
         url,
@@ -770,8 +791,7 @@
         status,
         description,
         tags
-      };
-      sites.unshift(newSite);
+      });
       showToast(`Added "${title}"`);
     }
 
@@ -780,12 +800,10 @@
     closeModal();
   }
 
-  // Export updated sites.js
   function exportSitesJs() {
     const profileJson = JSON.stringify(window.PROFILE_CONFIG || {}, null, 2);
     const sitesJson = JSON.stringify(sites, null, 2);
     const content = `/**\n * MY WEBSITE PROFILES — Data Configuration\n */\n\nwindow.PROFILE_CONFIG = ${profileJson};\n\nwindow.MY_WEBSITES = ${sitesJson};\n`;
-
     const blob = new Blob([content], { type: 'application/javascript;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -795,10 +813,9 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-    showToast('Exported sites.js — replace your local file to commit permanently.');
+    showToast('Exported sites.js backup.');
   }
 
-  // Import is a merge, never a destructive replacement of the existing directory.
   function handleImportFile(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -830,8 +847,8 @@
           const matchingById = raw.id ? merged.get(String(raw.id)) : null;
           const matchingByUrl = Array.from(merged.values()).find((site) => safeUrl(site.url) === safeWebsiteUrl);
           const existing = matchingById || matchingByUrl;
-          const id = existing ? existing.id : (raw.id ? String(raw.id) : ('site-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8)));
-          const next = {
+          const id = existing ? existing.id : (raw.id ? String(raw.id) : `site-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`);
+          merged.set(id, {
             ...(existing || {}),
             id,
             title: String(raw.title).trim(),
@@ -842,8 +859,7 @@
             status: ['Live', 'In Progress', 'Beta', 'Archived'].includes(raw.status) ? raw.status : 'Live',
             description: String(raw.description || '').trim(),
             tags: Array.isArray(raw.tags) ? raw.tags.map((tag) => String(tag).trim()).filter(Boolean).slice(0, 30) : []
-          };
-          merged.set(id, next);
+          });
           importedCount++;
         });
         if (importedCount === 0) {
@@ -853,9 +869,9 @@
         sites = Array.from(merged.values());
         saveSites();
         renderAll();
-        showToast('Merged ' + importedCount + ' entries · ' + sites.length + ' websites now in your directory.');
+        showToast(`Merged ${importedCount} entries · ${sites.length} websites total.`);
       } catch {
-        showToast('Could not parse that file. Use a JSON array or an exported sites.js file.');
+        showToast('Could not parse file. Use a JSON array or exported sites.js.');
       } finally {
         importFileInput.value = '';
       }
@@ -877,6 +893,7 @@
   if (emptyClearBtn) emptyClearBtn.addEventListener('click', clearFilters);
   closeModalBtn.addEventListener('click', closeModal);
   cancelModalBtn.addEventListener('click', closeModal);
+  if (closeCmdBtn) closeCmdBtn.addEventListener('click', closeCmdPalette);
   exportBtn.addEventListener('click', exportSitesJs);
 
   if (importBtn && importFileInput) {
@@ -889,18 +906,12 @@
     sortSelect.addEventListener('change', (e) => setSortMode(e.target.value));
   }
 
-  if (headerSearchBtn) {
-    headerSearchBtn.addEventListener('click', openCmdPalette);
-  }
+  if (headerSearchBtn) headerSearchBtn.addEventListener('click', openCmdPalette);
 
   if (cmdModal) {
-    cmdModal.addEventListener('click', (e) => {
-      if (e.target === cmdModal) closeCmdPalette();
-    });
-    cmdInput.addEventListener('input', () => {
-      cmdActiveIdx = 0;
-      renderCmdPalette();
-    });
+    cmdModal.addEventListener('click', (e) => { if (e.target === cmdModal) closeCmdPalette(); });
+    cmdModal.addEventListener('keydown', (e) => trapFocus(cmdModal, e));
+    cmdInput.addEventListener('input', () => { cmdActiveIdx = 0; renderCmdPalette(); });
     cmdList.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-cmd-idx]');
       if (!btn) return;
@@ -926,7 +937,7 @@
   resetDemoBtn.addEventListener('click', () => {
     if (!pendingReset) {
       pendingReset = true;
-      showToast('Click Reset again to restore default sites.js');
+      showToast('Click Restore defaults again to reset to sites.js');
       setTimeout(() => { pendingReset = false; }, 3500);
       return;
     }
@@ -939,10 +950,8 @@
     showToast('Restored default sites from sites.js');
   });
 
-  siteModal.addEventListener('click', (e) => {
-    if (e.target === siteModal) closeModal();
-  });
-
+  siteModal.addEventListener('click', (e) => { if (e.target === siteModal) closeModal(); });
+  siteModal.addEventListener('keydown', (e) => trapFocus(siteModal, e));
   siteForm.addEventListener('submit', handleFormSubmit);
 
   searchInput.addEventListener('input', (e) => {
@@ -968,21 +977,12 @@
       window.open(destination, '_blank', 'noopener,noreferrer');
     });
   }
-  if (healthCheckBtn) healthCheckBtn.addEventListener('click', () => runHealthCheck());
 
-  // Cursor spotlight tracking on cards
-  sitesGridEl.addEventListener('pointermove', (e) => {
-    const card = e.target.closest('.site-card');
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--my', `${e.clientY - rect.top}px`);
-  });
+  if (healthCheckBtn) healthCheckBtn.addEventListener('click', () => runHealthCheck());
 
   sitesGridEl.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
-
     const action = btn.getAttribute('data-action');
     if (action === 'visit') {
       recordVisit(btn.getAttribute('data-id'));
@@ -1000,12 +1000,10 @@
       savePins();
       renderAll();
     } else if (action === 'expand-tags') {
-      const id = btn.getAttribute('data-id');
-      expandedTagCards.add(id);
+      expandedTagCards.add(btn.getAttribute('data-id'));
       renderSites();
     } else if (action === 'collapse-tags') {
-      const id = btn.getAttribute('data-id');
-      expandedTagCards.delete(id);
+      expandedTagCards.delete(btn.getAttribute('data-id'));
       renderSites();
     } else if (action === 'filter-tag') {
       const tag = btn.getAttribute('data-tag') || '';
@@ -1015,9 +1013,8 @@
       renderSites();
       showToast(`Filtered by tag: ${tag}`);
     } else if (action === 'copy') {
-      const url = btn.getAttribute('data-url');
       try {
-        await copyText(url);
+        await copyText(btn.getAttribute('data-url'));
         showToast('Link copied to clipboard');
       } catch {
         showToast('Copy failed — please copy manually.');
@@ -1025,8 +1022,7 @@
     } else if (action === 'check-link') {
       await runHealthCheck(btn.getAttribute('data-id'));
     } else if (action === 'edit') {
-      const id = btn.getAttribute('data-id');
-      const target = sites.find((s) => s.id === id);
+      const target = sites.find((s) => s.id === btn.getAttribute('data-id'));
       if (target) openModal(target);
     } else if (action === 'delete') {
       const id = btn.getAttribute('data-id');
