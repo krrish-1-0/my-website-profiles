@@ -10,7 +10,7 @@
   const LUMINA_BASE = 'https://lumina-ai-search.vercel.app/';
   const HEALTH_ENDPOINT = '/api/check-sites';
 
-  const CAT_COLORS = ['#5b8cff', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6'];
+  const CAT_COLORS = ['#22C55E', '#38BDF8', '#F59E0B', '#A855F7', '#EC4899', '#14B8A6'];
 
   // DOM Elements
   const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -337,7 +337,7 @@
 
   function applyThemeMeta(theme) {
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'light' ? '#f7f8fa' : '#090b0f');
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#0F172A');
     }
   }
 
@@ -480,7 +480,7 @@
       const icon = site.icon && site.icon.trim() ? escapeHtml(site.icon.trim()) : '🌐';
       const checked = linkHealth.get(site.id);
       const isChecking = checkingSiteId === site.id;
-      const status = isChecking ? 'Checking…' : checked ? (checked.ok ? 'Verified' : 'Needs attention') : (site.status || 'Live');
+      const status = isChecking ? 'Checking…' : checked ? (checked.ok ? ((checked.httpStatus || 200) + ' OK · ' + (checked.latencyMs || 0) + 'ms') : 'Unavailable') : (site.status || 'Live');
       const dotClass = isChecking ? 'dot-wip' : checked ? (checked.ok ? 'dot-live' : 'dot-down') : getStatusDotClass(status);
       const tagsHtml = renderTagsMarkup(site.id, site.tags);
       const isPinned = pinnedIds.has(site.id);
@@ -611,7 +611,7 @@
     if (q) {
       list.push({
         group: 'AI Research',
-        icon: '✨',
+        iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>',
         title: `Research "${q}" in Lumina AI`,
         meta: 'Deep Web',
         run: () => window.open(buildLuminaUrl(q), '_blank', 'noopener,noreferrer')
@@ -635,13 +635,13 @@
     });
 
     const actions = [
-      { group: 'Actions', icon: '✓', title: 'Verify all website links', meta: 'Live check', run: () => runHealthCheck() },
-      { group: 'Actions', icon: '＋', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
-      { group: 'Actions', icon: '◐', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
-      { group: 'Actions', icon: '⊞', title: viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View', meta: 'Layout', run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid') },
+      { group: 'Actions', iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v5c0 5-3.4 8-8 10-4.6-2-8-5-8-10V6l8-3z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>', title: 'Verify all website links', meta: 'Live check', run: () => runHealthCheck() },
+      { group: 'Actions', iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>', title: 'Add New Website', meta: 'Modal', run: () => openModal() },
+      { group: 'Actions', iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>', title: 'Toggle Dark / Light Theme', meta: 'Theme', run: () => toggleTheme() },
+      { group: 'Actions', iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>', title: viewMode === 'grid' ? 'Switch to List View' : 'Switch to Grid View', meta: 'Layout', run: () => setViewMode(viewMode === 'grid' ? 'list' : 'grid') },
       {
         group: 'Actions',
-        icon: '↗',
+        iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>',
         title: 'Launch Random Website',
         meta: 'Explore',
         run: () => {
@@ -651,7 +651,7 @@
           window.open(safeUrl(pick.url), '_blank', 'noopener,noreferrer');
         }
       },
-      { group: 'Actions', icon: '↓', title: 'Export sites.js', meta: 'Backup', run: () => exportSitesJs() }
+      { group: 'Actions', iconSvg: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><polyline points="19 12 12 19 5 12"/></svg>', title: 'Export sites.js', meta: 'Backup', run: () => exportSitesJs() }
     ];
 
     actions.forEach((a) => {
@@ -685,7 +685,7 @@
         lastGroup = item.group;
         const optId = `cmd-opt-${i}`;
         const active = i === cmdActiveIdx;
-        return `${hdr}<button type="button" id="${optId}" class="cmd-item ${active ? 'is-active' : ''}" data-cmd-idx="${i}" role="option" aria-selected="${active}"><span class="cmd-item-main"><span class="cmd-item-icon" aria-hidden="true">${escapeHtml(item.icon)}</span><span class="cmd-item-title">${highlightMatch(item.title, rawQ)}</span></span><span class="cmd-item-meta">${escapeHtml(item.meta)}</span></button>`;
+        return `${hdr}<button type="button" id="${optId}" class="cmd-item ${active ? 'is-active' : ''}" data-cmd-idx="${i}" role="option" aria-selected="${active}"><span class="cmd-item-main"><span class="cmd-item-icon" aria-hidden="true">${item.iconSvg ? item.iconSvg : escapeHtml(item.icon)}</span><span class="cmd-item-title">${highlightMatch(item.title, rawQ)}</span></span><span class="cmd-item-meta">${escapeHtml(item.meta)}</span></button>`;
       })
       .join('');
 

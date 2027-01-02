@@ -20,29 +20,90 @@ const SITES = [
   { id: "questions-hub", url: "https://krrish-clarity-hub.vercel.app" }
 ];
 
+const ALLOWED_HOSTS = new Set(
+  SITES.map((s) => {
+    try {
+      return new URL(s.url).hostname.toLowerCase();
+    } catch {
+      return "";
+    }
+  }).filter(Boolean)
+);
+
+function isApprovedUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "https:" && ALLOWED_HOSTS.has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
 async function inspectSite(site) {
+  if (!isApprovedUrl(site.url)) {
+    return {
+      id: site.id,
+      url: site.url,
+      ok: false,
+      httpStatus: null,
+      error: "URL not in allowlist",
+      latencyMs: 0
+    };
+  }
   const startedAt = Date.now();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6500);
   try {
+    // OWASP SSRF hardening: rebuild from static allowlist and disable blind redirect following
     let response = await fetch(site.url, {
-      method: "HEAD", redirect: "follow", signal: controller.signal,
-      headers: { "user-agent": "KaptanWebsiteDirectory/1.0" }
+      method: "HEAD",
+      redirect: "manual",
+      signal: controller.signal,
+      headers: { "user-agent": "KaptanWebsiteDirectory/2.0" }
     });
-    if (!response.ok) {
+    if (response.status >= 400 || response.status === 405) {
       response = await fetch(site.url, {
-        method: "GET", redirect: "follow", signal: controller.signal,
-        headers: { "user-agent": "KaptanWebsiteDirectory/1.0", range: "bytes=0-0" }
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { "user-agent": "KaptanWebsiteDirectory/2.0", range: "bytes=0-0" }
       });
       if (response.body) await response.body.cancel().catch(() => {});
     }
-    return { id: site.id, url: site.url, ok: response.ok, httpStatus: response.status,
-      finalUrl: response.url || site.url, latencyMs: Date.now() - startedAt };
+    const isSafeRedirect =
+      response.status >= 300 &&
+      response.status < 400 &&
+      (() => {
+        const loc = response.headers.get("location");
+        if (!loc) return false;
+        try {
+          const resolved = new URL(loc, site.url);
+          return isApprovedUrl(resolved.href);
+        } catch {
+          return false;
+        }
+      })();
+    const ok = (response.status >= 200 && response.status < 300) || isSafeRedirect;
+    return {
+      id: site.id,
+      url: site.url,
+      ok,
+      httpStatus: response.status,
+      finalUrl: site.url,
+      latencyMs: Date.now() - startedAt
+    };
   } catch (error) {
-    return { id: site.id, url: site.url, ok: false, httpStatus: null,
+    return {
+      id: site.id,
+      url: site.url,
+      ok: false,
+      httpStatus: null,
       error: error && error.name === "AbortError" ? "Timed out" : "Could not reach website",
-      latencyMs: Date.now() - startedAt };
-  } finally { clearTimeout(timer); }
+      latencyMs: Date.now() - startedAt
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 module.exports = async function handler(req, res) {
@@ -59,6 +120,11 @@ module.exports = async function handler(req, res) {
   res.setHeader("X-Content-Type-Options", "nosniff");
   const results = await Promise.all(selected.map(inspectSite));
   const online = results.filter((item) => item.ok).length;
-  return res.status(200).json({ checkedAt: new Date().toISOString(), total: results.length,
-    online, issues: results.length - online, results });
+  return res.status(200).json({
+    checkedAt: new Date().toISOString(),
+    total: results.length,
+    online,
+    issues: results.length - online,
+    results
+  });
 };
