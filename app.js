@@ -337,7 +337,7 @@
 
   function applyThemeMeta(theme) {
     if (themeColorMeta) {
-      themeColorMeta.setAttribute('content', theme === 'light' ? '#F8FAFC' : '#0F172A');
+      themeColorMeta.setAttribute('content', theme === 'light' ? '#FAFAFA' : '#050507');
     }
   }
 
@@ -1105,4 +1105,15 @@
   initProfile();
   setViewMode(viewMode);
   renderAll();
+
+  // Linear/Vercel cursor-tracking specular spotlight on cards
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.addEventListener('pointermove', (e) => {
+      const card = e.target && e.target.closest ? e.target.closest('.site-card, .surface-card') : null;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${Math.round(e.clientX - rect.left)}px`);
+      card.style.setProperty('--my', `${Math.round(e.clientY - rect.top)}px`);
+    }, { passive: true });
+  }
 })();
