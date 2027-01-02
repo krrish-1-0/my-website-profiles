@@ -10,11 +10,22 @@ window.PROFILE_CONFIG = {
   name: "A workspace for everything I build.",
   initials: "KK",
   role: "INDEPENDENT DIGITAL STUDIO · AI & WEB CREATOR",
-  bio: "Eighteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
+  bio: "Nineteen live products and experiments across productivity, research, learning, wellness, fitness, and games. Explore the work, launch a tool, or open its source.",
   owner: "Kaptan Krrish"
 };
 
 window.MY_WEBSITES = [
+  {
+    id: "dayframe",
+    title: "Dayframe — Notes, Daily Log, Schedule & Reports",
+    url: "https://dayframe-wheat.vercel.app/",
+    repo: "https://github.com/krrish-1-0/dayframe.git",
+    category: "Productivity & Tools",
+    status: "Live",
+    icon: "🗓️",
+    description: "Calm, local-first daily command center combining Markdown notes with 1-click task extraction, timestamped daily activity logs, time-blocking schedule, Focus timer, evening shutdown ritual, and visual analytics heatmaps — all saved in your browser.",
+    tags: ["Notes", "Daily Log", "Schedule", "Reports"]
+  },
   {
     id: "streamdesk-studio",
     title: "StreamDesk Studio — Media Downloader",
